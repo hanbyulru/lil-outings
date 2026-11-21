@@ -107,7 +107,7 @@ Google Analytics 4, Measurement ID `G-VY8N6BJX9H` (tag in `web/index.html`; not 
 | `tap_map_pin` | | map pins |
 | `open_event_details` | `event_title` | an event's Details link |
 | `open_place_site` | `place_name`, `kind` | a place's website link |
-| `open_subscribe` | `from` (header, holidays) | the Get updates dialog opens |
+| `open_subscribe` | `from` (header, holidays, auto) | the Get updates dialog opens (`auto`: the one-time prompt after 2 minutes of use) |
 | `open_partner` | | the Partner with us dialog opens |
 | `open_partner_form` | | its Get in touch button (the form) |
 | `partner_enquiry` | `interest` | the partner form is sent |

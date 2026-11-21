@@ -757,6 +757,41 @@ document.addEventListener('click', (ev) => {
 holiDlg()?.addEventListener('cancel', () => { try { localStorage.setItem(holiKey(), '1'); } catch { /* not critical */ } }); // Esc
 
 const subDlg = () => $('#subscribe');
+function openSubscribe(from) {
+  const d = subDlg(); d.dataset.from = from; d.querySelector('form').reset(); d.querySelector('.err')?.remove(); d.classList.remove('joined');
+  d.showModal(); subStep('form'); track('open_subscribe', { from });
+}
+/**
+ * Auto sign-up prompt (owner, Nov 2026): the "Stay in the loop" dialog opens by itself once, after 2 minutes of real use
+ * (tab visible and some scroll/tap/key in the last minute; the count carries across visits). Never again once shown, and
+ * never for someone who subscribed from any button. Remembered in localStorage (on the device only, no cookie); if storage
+ * is blocked it never auto-opens, since it couldn't remember. It waits while another dialog or menu is open.
+ * Preview: ?subprompt=5 opens it after 5 seconds (ignores the memory).
+ */
+const SUBPROMPT_KEY = 'lilOutings.subPrompt', SUBPROMPT_SECS_KEY = 'lilOutings.subPromptSecs', SUBPROMPT_AFTER = 120;
+function setSubPrompt(v) { try { localStorage.setItem(SUBPROMPT_KEY, v); } catch { /* not critical */ } }
+(function autoSubscribePrompt() {
+  if (!KIT.form) return;
+  const preview = Number((location.search.match(/[?&]subprompt=(\d+)/) || [])[1]);
+  let secs = 0;
+  try {
+    if (!preview && localStorage.getItem(SUBPROMPT_KEY)) return; // already shown, or subscribed
+    secs = preview ? 0 : Number(localStorage.getItem(SUBPROMPT_SECS_KEY)) || 0;
+  } catch { return; }
+  const after = preview || SUBPROMPT_AFTER;
+  let lastActive = Date.now();
+  for (const e of ['pointerdown', 'scroll', 'keydown', 'wheel', 'touchstart']) addEventListener(e, () => { lastActive = Date.now(); }, { passive: true, capture: true });
+  const timer = setInterval(() => {
+    if (document.hidden || Date.now() - lastActive > 60000) return; // only time spent actually using the site counts
+    secs += 5;
+    if (!preview && secs % 15 === 0) { try { localStorage.setItem(SUBPROMPT_SECS_KEY, String(secs)); } catch { /* not critical */ } }
+    if (secs < after) return;
+    if (document.querySelector('dialog[open]') || S.open) return; // don't interrupt; try again in 5 seconds
+    clearInterval(timer);
+    if (!preview) setSubPrompt('shown');
+    openSubscribe('auto');
+  }, 5000);
+})();
 function subStep(name) { for (const el of subDlg().querySelectorAll('.step')) el.hidden = el.dataset.step !== name; subDlg().querySelector(`[data-step="${name}"] input`)?.focus(); }
 document.addEventListener('submit', async (ev) => {
   const form = ev.target.closest('#subscribe form');
@@ -764,13 +799,13 @@ document.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const btn = form.querySelector('button'); btn.disabled = true;
   form.parentNode.querySelector('.err')?.remove();
-  try { await sendSubscribe(form.email.value.trim()); track('subscribe', { from: subDlg().dataset.from || 'header' }); subDlg().classList.add('joined'); subStep('done'); }
+  try { await sendSubscribe(form.email.value.trim()); track('subscribe', { from: subDlg().dataset.from || 'header' }); subDlg().classList.add('joined'); subStep('done'); setSubPrompt('subscribed'); }
   catch { form.insertAdjacentHTML('afterend', '<p class="err">Sorry, that didn’t go through. Please try again.</p>'); }
   finally { btn.disabled = false; }
 });
 document.addEventListener('click', (ev) => {
   const open = ev.target.closest('[data-subscribe]');
-  if (open) { const d = subDlg(); d.dataset.from = open.dataset.subscribe || 'header'; d.querySelector('form').reset(); d.querySelector('.err')?.remove(); d.classList.remove('joined'); d.showModal(); subStep('form'); track('open_subscribe', { from: d.dataset.from }); return; }
+  if (open) { openSubscribe(open.dataset.subscribe || 'header'); return; }
   if (ev.target.closest('[data-subclose]')) { subDlg().close(); return; }
   if (ev.target === subDlg()) { const r = subDlg().getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) subDlg().close(); }
 });
