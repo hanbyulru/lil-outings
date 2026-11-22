@@ -97,15 +97,21 @@ function curatedAttention(c) {
   return out;
 }
 /** Possible new places (owner, Nov 2026): venues linked from parent-blog roundups that aren't on the site (src/leads.js). */
-const KIND_NAME = { indoor_play: 'Indoor Playgrounds', eateries: 'Eateries' };
+const KIND_NAME = { indoor_play: 'Indoor Playgrounds', playgrounds: 'Public Playgrounds', art: 'Music & Art', science: 'Science', nature: 'Animals & Nature', history: 'History', trains_planes: 'Vehicles', gymnastics: 'Sports', eateries: 'Eateries', holidays: 'Holidays' };
+const LK = { kind: '' }; // the leads table's category filter
+const leadKinds = (l) => (l.kinds || (l.kind ? [l.kind] : []));
 function renderLeads() {
-  const { leads = [], pages = [] } = D.leads || {};
+  const { leads: all = [], pages = [] } = D.leads || {};
   if (!pages.length) return '';
-  const fresh = leads.filter((l) => daysAgo(l.first_seen) <= 7).length;
+  const count = (k) => all.filter((l) => (k === '_mixed' ? !leadKinds(l).length : leadKinds(l).includes(k))).length;
+  const opts = [...Object.keys(KIND_NAME).filter((k) => count(k)).map((k) => [k, `${KIND_NAME[k]} (${count(k)})`]), ...(count('_mixed') ? [['_mixed', `Mixed lists only (${count('_mixed')})`]] : [])];
+  const leads = LK.kind ? all.filter((l) => (LK.kind === '_mixed' ? !leadKinds(l).length : leadKinds(l).includes(LK.kind))) : all;
+  const fresh = all.filter((l) => daysAgo(l.first_seen) <= 7).length;
   const bad = pages.filter((p) => !p.ok);
-  return `<h2>Possible new places <small class="note">(${leads.length} not on the site${fresh ? `, ${fresh} new this week` : ''})</small></h2>
+  return `<h2 id="leads">Possible new places <small class="note">(${all.length} not on the site${fresh ? `, ${fresh} new this week` : ''})</small></h2>
   <p class="note">Venues linked from ${pages.length} roundup pages (config/place_leads.json) that don't match any place we list. Open each, and tell Claude which to add (and where), or to ignore. Roundups read: ${pages.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)}</a>${p.ok ? '' : ' <span style="color:var(--bad)">(didn’t load)</span>'}`).join(' · ')}.</p>
-  ${leads.length ? `<div class="tablewrap"><table><thead><tr><th>Venue</th><th>Suggested kind</th><th>Found on</th><th>First seen</th></tr></thead><tbody>${leads.map((l) => `<tr><td><a href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(l.name || l.domain)}</b></a><span class="sub">${esc(l.domain)}</span></td><td>${esc(KIND_NAME[l.kind] || '')}</td><td>${l.found_on.map(esc).join('<br>')}</td><td>${esc(l.first_seen)}${daysAgo(l.first_seen) <= 7 ? ' <span class="chip warn">new</span>' : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Nothing new: every linked venue is already listed.</p>'}
+  <div class="filters"><label>Category<select id="lead-kind"><option value="">All categories (${all.length})</option>${opts.map(([v, l]) => `<option value="${v}" ${v === LK.kind ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
+  ${leads.length ? `<div class="tablewrap"><table><thead><tr><th>Venue</th><th>Suggested kind</th><th>Found on</th><th>First seen</th></tr></thead><tbody>${leads.map((l) => `<tr><td><a href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(l.name || l.domain)}</b></a><span class="sub">${esc(l.domain)}</span></td><td>${esc(leadKinds(l).map((k) => KIND_NAME[k] || k).join(', ') || 'Mixed list')}</td><td>${l.found_on.map(esc).join('<br>')}</td><td>${esc(l.first_seen)}${daysAgo(l.first_seen) <= 7 ? ' <span class="chip warn">new</span>' : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Nothing new: every linked venue is already listed.</p>'}
   ${bad.length ? `<p class="note" style="color:var(--bad)">${bad.length} roundup page${bad.length === 1 ? '' : 's'} didn’t load this run.</p>` : ''}`;
 }
 function renderCurated() {
@@ -174,6 +180,7 @@ function renderSources() {
   }
   if (!D.runs.length) html += `<p class="note">The run history starts with the next pipeline run, so trends and success rates fill in from there.</p>`;
   $('#tab-sources').innerHTML = html;
+  $('#lead-kind')?.addEventListener('change', (ev) => { LK.kind = ev.target.value; renderSources(); document.getElementById('leads')?.scrollIntoView(); });
 }
 
 // ---------- activity ----------

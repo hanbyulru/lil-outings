@@ -17,9 +17,94 @@
    "url": "https://pdxparent.com/pdx-indoor-gyms-and-pools/"
   },
   {
+   "label": "Tinybeans: indoor play spaces",
+   "kind": "indoor_play",
+   "url": "https://tinybeans.com/portland/best-indoor-play-spaces/"
+  },
+  {
+   "label": "Tinybeans: mall play spaces",
+   "kind": "indoor_play",
+   "url": "https://tinybeans.com/portland/mall-play-spaces/"
+  },
+  {
+   "label": "Tinybeans: best playgrounds",
+   "kind": "playgrounds",
+   "url": "https://tinybeans.com/portland/local-destination-playgrounds/"
+  },
+  {
+   "label": "PDX Parent: arts & crafts studios",
+   "kind": "art",
+   "url": "https://pdxparent.com/pdx-arts-crafts/"
+  },
+  {
+   "label": "Tinybeans: drop-in art classes",
+   "kind": "art",
+   "url": "https://tinybeans.com/portland/drop-in-art-classes/"
+  },
+  {
+   "label": "Tinybeans: museum free days",
+   "kind": "science",
+   "url": "https://tinybeans.com/portland/free-and-cheap-museum-days/"
+  },
+  {
+   "label": "Tinybeans: hidden gems",
+   "kind": "history",
+   "url": "https://tinybeans.com/portland/portland-hidden-gems/"
+  },
+  {
+   "label": "PDX Parent: farm animals",
+   "kind": "nature",
+   "url": "https://pdxparent.com/field-trip-animal-farm/"
+  },
+  {
+   "label": "PDX Parent: train rides",
+   "kind": "trains_planes",
+   "url": "https://pdxparent.com/pdx-train-guide/"
+  },
+  {
+   "label": "Tinybeans: skate, scoot & board",
+   "kind": "gymnastics",
+   "url": "https://tinybeans.com/portland/where-to-skate-scoot-and-board-in-portland/"
+  },
+  {
+   "label": "Tinybeans: indoor & outdoor activities",
+   "kind": "gymnastics",
+   "url": "https://tinybeans.com/portland/indoor-activities-and-outdoor-activites-portland/"
+  },
+  {
    "label": "PDX Parent: restaurants with play spaces",
    "kind": "eateries",
    "url": "https://pdxparent.com/pdx-restaurants-with-play-spaces/"
+  },
+  {
+   "label": "PDX Parent: truly kid-friendly restaurants",
+   "kind": "eateries",
+   "url": "https://pdxparent.com/25-plus-truly-kid-friendly-portland-restaurants/"
+  },
+  {
+   "label": "Tinybeans: kid-friendly brewpubs",
+   "kind": "eateries",
+   "url": "https://tinybeans.com/portland/brew-pubs-you-can-take-your-kids-to/"
+  },
+  {
+   "label": "PDX Parent: holiday light displays",
+   "kind": "holidays",
+   "url": "https://pdxparent.com/portland-area-holiday-light-displays/"
+  },
+  {
+   "label": "PDX Parent: reader favorites (family fun)",
+   "kind": null,
+   "url": "https://pdxparent.com/reader-favorites-family-fun/"
+  },
+  {
+   "label": "PDX Parent: 101 things to do",
+   "kind": null,
+   "url": "https://pdxparent.com/101-things-to-do/"
+  },
+  {
+   "label": "Tinybeans: rainy-day indoor places",
+   "kind": null,
+   "url": "https://tinybeans.com/portland/favorite-winter-outings-and-activities-in-portland/"
   }
  ],
  "skip_domains": [

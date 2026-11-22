@@ -9,7 +9,15 @@ import { politeFetch } from './lib/http.js';
 import { decodeEntities } from './lib/html.js';
 
 // Links that are never venues: social, maps, platforms, the roundup sites themselves, image credits.
-const NOT_VENUE = /(^|\.)(facebook|instagram|twitter|x|pinterest|youtube|tiktok|linkedin|google|goo|yelp|apple|amazon|squarespace|wordpress|wp|wix|mailchimp|doubleclick|gravatar|spotify|bit|addtoany|shareaholic|schema|w3|mapquest|tripadvisor|eventbrite|creativecommons|wikipedia|wikimedia|vimeo|disqus|unsplash|shopify|cloudflare|paypal|venmo|substack|medium|github|bridgetownbaby|pdxparent|travelportland|tinybeans|oregonlive|wweek|pdxmonthly|portlandmercury|kgw|koin|opb)\.[a-z.]+$/i;
+const NOT_VENUE = /(^|\.)(facebook|instagram|twitter|x|pinterest|youtube|tiktok|linkedin|google|goo|yelp|apple|amazon|squarespace|wordpress|wp|wix|mailchimp|doubleclick|gravatar|spotify|bit|addtoany|shareaholic|schema|w3|mapquest|tripadvisor|eventbrite|creativecommons|wikipedia|wikimedia|vimeo|disqus|unsplash|shopify|cloudflare|paypal|venmo|substack|medium|github|flickr|yelpcdn|linktr|simpletix|amtrak|trimet|michaels|smithsonianmag|traveloregon|activecommunities|ventureportland|multcolib|beavertonlibrary|fvrl|seattletimes|westlinntidings|nba|wnba|chl|clubexpress|wildapricot|ticketmaster|tickettailor|ikea|toasttab|opentable|resy|doordash|instacart|grubhub|ubereats|bridgetownbaby|pdxparent|travelportland|tinybeans|oregonlive|wweek|pdxmonthly|portlandmercury|kgw|koin|opb)\.[a-z.]+$/i;
+
+const GENERIC_TEXT = /^(here|this|click|link|website|site|online|address|phone|cost|hours|ages|when|where|price|admission|location|schedule|details|more|read more|learn more|book now|tickets?|register|info|visit|summer offerings|offerings|this (special |delightful |popular )?(event|attraction|place)|parent night out|check (it )?out|see more|menu|hours|\?)$|^(this|these|their|a|an|the)\b.{0,30}$|^https?:|\.(com|org|net|co)\b/i;
+/** The last heading or bold text in the 800 characters before a link (roundups put the venue name there). */
+function nearestTitle(html, at) {
+  const before = String(html).slice(Math.max(0, at - 800), at);
+  const hits = [...before.matchAll(/<(h[2-5]|strong|b)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((x) => decodeEntities(x[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()).map((x) => x.replace(/[:\s]+$/, '')).filter((x) => /[a-z]{3}/i.test(x) && x.length <= 80 && !GENERIC_TEXT.test(x));
+  return hits.length ? hits[hits.length - 1].replace(/[:\s]+$/, '') : '';
+}
 
 export const domainOf = (url) => { try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } };
 const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/\b(the|pdx|portland|or|oregon|llc|inc)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -24,7 +32,9 @@ export function venueLinks(html, pageUrl, skipDomains = []) {
     const domain = domainOf(url);
     if (!domain || domain === own || NOT_VENUE.test(domain) || skip.has(domain) || [...skip].some((s) => domain.endsWith(`.${s}`))) continue;
     if (/\.(gov|us|edu)$/.test(domain)) continue; // cities, parks departments, schools: not new venues
-    const name = decodeEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    let name = decodeEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    // Generic link text ("here", "schedule", "summer offerings"): use the nearest heading or bold name before the link.
+    if (GENERIC_TEXT.test(name.replace(/[:\s]+$/, '')) || !/[a-z]{3}/i.test(name)) name = nearestTitle(html, m.index) || '';
     const prev = out.get(domain);
     if (!prev) out.set(domain, { domain, url, name: /[a-z]{3}/i.test(name) && !/^https?:|\.(com|org|net)\b/i.test(name) ? name : '' });
     else if (!prev.name && /[a-z]{3}/i.test(name) && !/^https?:/i.test(name)) prev.name = name;
@@ -40,6 +50,10 @@ export function knownPlace(lead, places) {
   if ([...domains].some((d) => lead.domain.endsWith(`.${d}`) || d.endsWith(`.${lead.domain}`))) return true;
   // Names: compare the distinctive words, ignoring apostrophes, spacing and generic words ("Two Sisters Café" = "Two Sisters
   // Play Cafe", "Posies Bakery & Café" = "Posie's Bakery & Cafe", "Playstreet" = "Play Street").
+  // The website's name itself ("smartypantspdx.com") against place names with spaces removed ("Smartypants PDX").
+  // Not for subdomains: beaverton.playstreetmuseum.com is a different location of a place we may already list.
+  const stem = lead.domain.split('.').length === 2 ? lead.domain.split('.')[0] : '';
+  if (stem.length >= 6 && places.some((p) => { const s = squashAll(p.name); return s && (s === stem || (s.length >= 6 && (stem.startsWith(s) || s.startsWith(stem)))); })) return true;
   const a = distinct(lead.name);
   if (!a.size) return false;
   return places.some((p) => {
@@ -52,6 +66,7 @@ export function knownPlace(lead, places) {
 }
 const GENERIC = new Set(['cafe', 'play', 'playground', 'playgrounds', 'indoor', 'kids', 'kid', 'and', 'bakery', 'museum', 'park', 'place', 'center', 'centre', 'house', 'space', 'room', 'company', 'co', 'brewing', 'brewery', 'bar', 'restaurant', 'beaverton', 'vancouver', 'tigard', 'hillsboro', 'gresham', 'sw', 'se', 'ne', 'nw']);
 const distinct = (s) => new Set(norm(String(s || '').replace(/['’]/g, '')).split(' ').filter((w) => w.length >= 2 && !GENERIC.has(w)));
+const squashAll = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
 const squash = (s) => norm(String(s || '').replace(/['’]/g, '')).replace(/ /g, '');
 
 /** Read every roundup page and return the unknown venues, with when each was first seen (state carried in the cache). */
@@ -68,8 +83,9 @@ export async function findPlaceLeads({ configPath = 'config/place_leads.json', s
       pages.push({ url: page.url, label: page.label, ok: true, links: links.length });
       for (const l of links) {
         if (ignore.has(l.domain) || knownPlace(l, places)) continue;
-        const f = found.get(l.domain) || { ...l, kind: page.kind || null, found_on: [] };
+        const f = found.get(l.domain) || { ...l, kinds: [], found_on: [] };
         if (!f.name && l.name) f.name = l.name;
+        if (page.kind && !f.kinds.includes(page.kind)) f.kinds.push(page.kind); // the roundups' categories, e.g. ['art']; none = a mixed list
         f.found_on.push(page.label);
         found.set(l.domain, f);
       }

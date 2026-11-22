@@ -1095,6 +1095,7 @@
  },
  {
   "id": "seed-smartypants",
+  "url": "https://smartypantspdx.com",
   "class_provider": true,
   "name": "Smartypants PDX",
   "kind": "studio",

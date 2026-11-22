@@ -165,4 +165,9 @@ test('place leads: venue links from roundups, known places (by domain or name) l
   const unknown = links.filter((l) => !knownPlace(l, places)).map((l) => l.domain);
   assert.deepEqual(unknown, ['beaverton.playstreetmuseum.com', 'newplace.example'], 'a chain\'s other location and a new venue stay; name variants match');
   assert.ok(!knownPlace({ domain: 'playforestkids.com', name: 'Play Forest' }, places), 'one shared word (forest) is not a match');
+  // Generic link text takes the nearest heading; a website named like a known place counts as known.
+  const named = venueLinks('<h3>Ground Kontrol</h3><p>Arcade.</p><p><strong>Online:</strong> <a href="https://groundkontrol.com/">here</a></p>', 'https://blog.example.com/x');
+  assert.equal(named[0].name, 'Ground Kontrol');
+  assert.ok(knownPlace({ domain: 'smartypantspdx.com', name: '' }, [{ name: 'Smartypants PDX' }]));
+  assert.ok(!knownPlace({ domain: 'beaverton.playstreetmuseum.com', name: '' }, [{ name: 'Play Street Museum' }]), 'a subdomain is another location');
 });
