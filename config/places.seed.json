@@ -2326,5 +2326,290 @@
    "indoor_play"
   ],
   "note": "Calm, modern indoor playground for ages 0-5 (\"leka\" is Swedish for play), designed to be less overstimulating than the usual play area."
+ },
+ {
+  "id": "seed-mjcc-play",
+  "name": "Mittleman JCC Indoor Playground",
+  "age_min": 0,
+  "age_max": 6,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.47693,
+  "lon": -122.7045,
+  "address": "6651 SW Capitol Hwy, Portland, OR 97219",
+  "url": "https://www.oregonjcc.org/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Indoor playground at the Mittleman Jewish Community Center in Hillsdale; open to the public."
+ },
+ {
+  "id": "seed-neswapandplay",
+  "name": "Northeast Swap and Play",
+  "age_min": 0,
+  "age_max": 7,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.54199,
+  "lon": -122.60312,
+  "address": "5830 NE Alameda St, Portland, OR 97213",
+  "url": "https://neswapandplay.org/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Member-run indoor play space and toy/clothing swap in the Rose City Park church building, for families with young kids."
+ },
+ {
+  "id": "seed-stjohnsswapnplay",
+  "name": "St. Johns Swap n Play",
+  "age_min": 0,
+  "age_max": 7,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.5925,
+  "lon": -122.75493,
+  "address": "7535 N Chicago Ave, Portland, OR 97203",
+  "url": "https://stjohnsswapnplay.org/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Nonprofit, community-run indoor play space for ages 0-7 (older siblings welcome), in the Red Sea Church building; monthly family memberships."
+ },
+ {
+  "id": "seed-oceanplays",
+  "name": "Ocean Plays",
+  "age_min": 0,
+  "age_max": 8,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.51219,
+  "lon": -122.97166,
+  "address": "1001 SE Tualatin Valley Hwy, Suite A24, Hillsboro, OR 97123",
+  "url": "https://oceanplays.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Ocean-themed indoor playground in Hillsboro."
+ },
+ {
+  "id": "seed-sellwoodplaypark",
+  "name": "Sellwood Community House Indoor Play Park",
+  "age_min": 0,
+  "age_max": 6,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.46488,
+  "lon": -122.65124,
+  "address": "1436 SE Spokane St, Portland, OR 97202",
+  "url": "https://sellwoodcommunityhouse.org/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Drop-in indoor play park for little ones at the Sellwood Community House."
+ },
+ {
+  "id": "seed-wippersnappers",
+  "name": "Wippersnappers Kids Play Place",
+  "age_min": 0,
+  "age_max": 8,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.40338,
+  "lon": -122.29068,
+  "address": "16542 SE 362nd Dr, Sandy, OR 97055",
+  "url": "https://wippersnappers.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Indoor playground in Sandy with a cafe for grown-ups."
+ },
+ {
+  "id": "seed-kowabunga",
+  "name": "Kowabunga Indoor Playspace",
+  "age_min": 0,
+  "age_max": 8,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.48585,
+  "lon": -122.76015,
+  "address": "8132 SW Beaverton Hillsdale Hwy, Portland, OR 97225",
+  "url": "https://kowabungapdx.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Indoor playspace on Beaverton-Hillsdale Highway."
+ },
+ {
+  "id": "seed-happyplay",
+  "name": "Happy Play",
+  "age_min": 0,
+  "age_max": 8,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.59417,
+  "lon": -122.99631,
+  "address": "30860 NW Pacific St, Suite A, North Plains, OR 97133",
+  "url": "https://happyplaypdx.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Indoor play space in North Plains."
+ },
+ {
+  "id": "seed-playandponder",
+  "name": "Play and Ponder",
+  "age_min": 0,
+  "age_max": 8,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.55798,
+  "lon": -122.86587,
+  "address": "18395 NW West Union Rd, Suite A, Portland, OR 97229",
+  "url": "https://playandponder.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Indoor play space in Bethany."
+ },
+ {
+  "id": "seed-chickyplay",
+  "name": "Chicky Play Museum",
+  "age_min": 0,
+  "age_max": 8,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.65824,
+  "lon": -122.59011,
+  "address": "8109 NE Vancouver Mall Dr, Suite A, Vancouver, WA 98662",
+  "url": "https://chickyplaymuseum.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Pretend-play museum for little kids near Vancouver Mall."
+ },
+ {
+  "id": "seed-wildlings",
+  "name": "Wildlings Play Place",
+  "age_min": 0,
+  "age_max": 8,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.32602,
+  "lon": -122.58189,
+  "address": "19376 Molalla Ave, Oregon City, OR 97045",
+  "url": "https://wildlingsoc.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Indoor play place in Oregon City."
+ },
+ {
+  "id": "seed-simplyplay",
+  "name": "Simply Play",
+  "age_min": 0,
+  "age_max": 8,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.26239,
+  "lon": -122.69449,
+  "address": "232 NW 1st Ave, Canby, OR 97013",
+  "url": "https://simplyplaycanby.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Indoor play space in downtown Canby."
+ },
+ {
+  "id": "seed-funtastic",
+  "name": "Funtastic Playtorium",
+  "age_min": 0,
+  "age_max": 10,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.43566,
+  "lon": -122.57608,
+  "address": "12000 SE 82nd Ave, Happy Valley, OR 97086",
+  "url": "https://funtasticplaytorium.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Indoor playground inside Clackamas Town Center."
+ },
+ {
+  "id": "seed-tigardplaypark",
+  "name": "Tigard Indoor Play Park",
+  "age_min": 0,
+  "age_max": 6,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.42571,
+  "lon": -122.77709,
+  "address": "9845 SW Walnut Pl, Tigard, OR 97223",
+  "url": "https://tigardumc.com/",
+  "cost": "varies",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Indoor play park for little ones at Tigard United Methodist Church."
+ },
+ {
+  "id": "seed-psm-tanasbourne",
+  "name": "Play Street Museum Tanasbourne",
+  "age_min": 0,
+  "age_max": 8,
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "kind": "play",
+  "lat": 45.53599,
+  "lon": -122.86198,
+  "address": "11221 NE Evergreen Pkwy, Suite F, Hillsboro, OR 97006",
+  "url": "https://beaverton.playstreetmuseum.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Pretend-play museum with a mini town to explore, at Tanasbourne Town Center."
  }
 ]

@@ -1,4 +1,9 @@
 {
+  "osm-way-324119384": {
+    "_why": "Monkey King Play Palace on NW Twin Oaks Dr is now Xplore (same address; its site carries Monkey King reviews). Found by the place leads watcher, Nov 2026.",
+    "name": "Xplore",
+    "url": "https://xplorepdx.co/"
+  },
   "_about": "Corrections applied on top of OpenStreetMap places, keyed by place id (osm-<type>-<id>). Use when OSM has a wrong or dead link; better still, also fix it on openstreetmap.org.",
   "osm-node-14019328709": {
     "_why": "Oregon Korean War Memorial Interpretive Center: OSM's wilsonvilleparksandrec.com link is dead (owner, Nov 2026)",
