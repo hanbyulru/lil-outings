@@ -28,13 +28,13 @@ let D; // all data
 
 async function load() {
   const get = (p, fallback) => fetch(p, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : fallback)).catch(() => fallback);
-  const [events, meta, geo, places, runs, sources, review, curated, classes] = await Promise.all([
+  const [events, meta, geo, places, runs, sources, review, curated, classes, leads] = await Promise.all([
     get('../data/events.json', []), get('../data/meta.json', {}), get('../data/geo.json', { regions: [], districts: [] }), get('../data/places.json', []),
-    get('data/runs.json', []), get('data/sources.json', {}), get('data/review.json', []), get('data/curated.json', []), get('data/classes.json', [])
+    get('data/runs.json', []), get('data/sources.json', {}), get('data/review.json', []), get('data/curated.json', []), get('data/classes.json', []), get('data/place_leads.json', { leads: [], pages: [] })
   ]);
   const regionOf = {};
   for (const r of geo.regions) for (const d of r.districts) regionOf[d] ??= r.id;
-  return { events, meta, geo, places, runs, sources, review, curated, classes, regionOf, district: Object.fromEntries(geo.districts.map((d) => [d.id, d])), region: Object.fromEntries(geo.regions.map((r) => [r.id, r])) };
+  return { events, meta, geo, places, runs, sources, review, curated, classes, leads, regionOf, district: Object.fromEntries(geo.districts.map((d) => [d.id, d])), region: Object.fromEntries(geo.regions.map((r) => [r.id, r])) };
 }
 
 // ---------- source health ----------
@@ -95,6 +95,18 @@ function curatedAttention(c) {
   if (c.state === 'ending_soon') out.push('ending');
   if (c.state !== 'ended' && c.state !== 'upcoming' && c.published === 0) out.push('none');
   return out;
+}
+/** Possible new places (owner, Nov 2026): venues linked from parent-blog roundups that aren't on the site (src/leads.js). */
+const KIND_NAME = { indoor_play: 'Indoor Playgrounds', eateries: 'Eateries' };
+function renderLeads() {
+  const { leads = [], pages = [] } = D.leads || {};
+  if (!pages.length) return '';
+  const fresh = leads.filter((l) => daysAgo(l.first_seen) <= 7).length;
+  const bad = pages.filter((p) => !p.ok);
+  return `<h2>Possible new places <small class="note">(${leads.length} not on the site${fresh ? `, ${fresh} new this week` : ''})</small></h2>
+  <p class="note">Venues linked from ${pages.length} roundup pages (config/place_leads.json) that don't match any place we list. Open each, and tell Claude which to add (and where), or to ignore. Roundups read: ${pages.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)}</a>${p.ok ? '' : ' <span style="color:var(--bad)">(didn’t load)</span>'}`).join(' · ')}.</p>
+  ${leads.length ? `<div class="tablewrap"><table><thead><tr><th>Venue</th><th>Suggested kind</th><th>Found on</th><th>First seen</th></tr></thead><tbody>${leads.map((l) => `<tr><td><a href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(l.name || l.domain)}</b></a><span class="sub">${esc(l.domain)}</span></td><td>${esc(KIND_NAME[l.kind] || '')}</td><td>${l.found_on.map(esc).join('<br>')}</td><td>${esc(l.first_seen)}${daysAgo(l.first_seen) <= 7 ? ' <span class="chip warn">new</span>' : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Nothing new: every linked venue is already listed.</p>'}
+  ${bad.length ? `<p class="note" style="color:var(--bad)">${bad.length} roundup page${bad.length === 1 ? '' : 's'} didn’t load this run.</p>` : ''}`;
 }
 function renderCurated() {
   const list = [...(D.curated || [])];
@@ -158,6 +170,7 @@ function renderSources() {
     }).join('');
     html += `<h2>${esc(title)}</h2><div class="tablewrap"><table><thead><tr><th>Source</th><th>Status</th><th class="n">Found</th>${isEv ? '<th class="n">On site</th>' : ''}<th>Last ${Math.min(30, Math.max(D.runs.length, 1))} runs</th><th class="n">OK (14)</th><th>Last success</th><th>Note</th></tr></thead><tbody>${body}</tbody></table></div>`;
     if (g === 'events') html += renderCurated();
+    if (g === 'places') html += renderLeads();
   }
   if (!D.runs.length) html += `<p class="note">The run history starts with the next pipeline run, so trends and success rates fill in from there.</p>`;
   $('#tab-sources').innerHTML = html;

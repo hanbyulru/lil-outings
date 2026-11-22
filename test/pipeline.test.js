@@ -146,3 +146,23 @@ test('curated monitor: page fingerprint, change tracking, and entry dates', asyn
   const down = mergeCheck(changed, { ok: false, status: 'blocked', http: 403 }, 't4');
   assert.equal(down.last_ok_at, 't3'); assert.equal(down.hash, 'y', 'a failed check keeps the last good fingerprint');
 });
+
+test('place leads: venue links from roundups, known places (by domain or name) left out', async () => {
+  const { venueLinks, knownPlace } = await import('../src/leads.js');
+  const html = `<p><a href="https://www.thewiggleroom.com/">The Wiggle Room</a> and <a href="https://www.instagram.com/x">insta</a>
+    <a href="https://www.portlandoregon.gov/parks">Portland Parks</a> <a href="https://blog.example.com/other">own</a>
+    <a href="https://beaverton.playstreetmuseum.com/">Playstreet Museum Beaverton</a> <a href="https://twosisterscafepdx.com">Two Sisters Café</a>
+    <a href="https://posiescafe.com/">Posies Bakery &amp; Café</a> <a href="https://newplace.example/">New Play Spot</a></p>`;
+  const links = venueLinks(html, 'https://blog.example.com/roundup');
+  assert.deepEqual(links.map((l) => l.domain), ['thewiggleroom.com', 'beaverton.playstreetmuseum.com', 'twosisterscafepdx.com', 'posiescafe.com', 'newplace.example'], 'social, .gov and the blog itself are skipped');
+  const places = [
+    { name: 'The Wiggle Room', url: 'https://www.thewiggleroom.com/' },
+    { name: 'Play Street Museum', url: 'https://www.vancouver.playstreetmuseum.com' },
+    { name: 'Two Sisters Play Cafe', url: 'https://twosistersplaycafe.net' },
+    { name: "Posie's Bakery & Cafe" },
+    { name: 'Forest Park playground' }
+  ];
+  const unknown = links.filter((l) => !knownPlace(l, places)).map((l) => l.domain);
+  assert.deepEqual(unknown, ['beaverton.playstreetmuseum.com', 'newplace.example'], 'a chain\'s other location and a new venue stay; name variants match');
+  assert.ok(!knownPlace({ domain: 'playforestkids.com', name: 'Play Forest' }, places), 'one shared word (forest) is not a match');
+});

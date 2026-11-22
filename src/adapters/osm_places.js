@@ -1,5 +1,12 @@
 import { politeFetch } from '../lib/http.js';
 
+/**
+ * Play spaces that OSM tags as something else (owner, Nov 2026: The Wiggle Room is shop=yes, Playdate PDX a restaurant):
+ * any named shop/amenity/leisure/club feature whose name says it's a play space counts as an indoor playground.
+ */
+const PLAY_NAME_OSM = 'play ?(ground|space|cafe|café|land|place|palace|zone|room|house|lab|museum)|play (&|and) (cafe|café)|playdate|playland|playtorium|wiggle room|indoor play|kids? ?(gym|zone|play)';
+export const PLAY_NAME = new RegExp(PLAY_NAME_OSM, 'i');
+
 /** OpenStreetMap places via Overpass. Evergreen venues: playgrounds, indoor play, museums, zoos, aquariums, water parks, gymnastics gyms. */
 export function overpassQuery(bbox) {
   const [s, w, n, e] = bbox;
@@ -9,6 +16,7 @@ export function overpassQuery(bbox) {
   return `[out:json][timeout:120];(
     nwr["leisure"="playground"](${box});
     nwr["leisure"="indoor_play"]["name"](${box});
+    nwr[~"^(shop|amenity|leisure|club)$"~"."]["name"~"${PLAY_NAME_OSM}",i](${box});
     nwr["tourism"~"^(museum|zoo|aquarium|theme_park)$"]["name"](${box});
     nwr["leisure"="water_park"]["name"](${box});
     nwr["sport"~"gymnastics"]["name"](${box});
@@ -23,6 +31,8 @@ export function exploreFor(t) {
   const indoor = t.indoor === 'yes' || t.location === 'indoor' || (t.building && t.building !== 'no');
   if (t.leisure === 'indoor_play' || (t.leisure === 'playground' && (indoor || t.access === 'customers' || t.fee === 'yes'))) return ['indoor_play']; // play cafes, PlayPlaces
   if (t.leisure === 'playground') return ['playgrounds'];
+  // Named like a play space but tagged as a shop, cafe, restaurant... (not parks, schools, childcare or sports pitches).
+  if (t.name && PLAY_NAME.test(t.name) && !t.tourism && !/^(park|pitch|sports_centre|garden)$/.test(t.leisure || '') && !/^(school|kindergarten|childcare|place_of_worship)$/.test(t.amenity || '')) return ['indoor_play'];
   if (t.tourism === 'zoo' || t.tourism === 'aquarium') return ['nature'];
   if (t.tourism === 'museum') {
     const m = String(t.museum || '').toLowerCase();
@@ -42,7 +52,7 @@ export function exploreFor(t) {
 }
 
 const placeOf = (el, t, source, lat, lon) => {
-  const kind = t.leisure === 'playground' ? 'playground' : t.leisure === 'indoor_play' ? 'play' : /gymnastics/.test(t.sport || '') ? 'gym' : t.tourism || t.leisure;
+  const kind = t.leisure === 'playground' ? 'playground' : t.leisure === 'indoor_play' || (!t.leisure && !t.tourism && t.name && PLAY_NAME.test(t.name)) ? 'play' : /gymnastics/.test(t.sport || '') ? 'gym' : t.tourism || t.leisure;
   return {
     source_id: source.id,
     source_place_id: `${el.type}/${el.id}`,

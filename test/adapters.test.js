@@ -109,6 +109,12 @@ test('OSM features map to "More to explore" pills', () => {
   assert.deepEqual(exploreFor({ leisure: 'playground' }), ['playgrounds']);
   assert.deepEqual(exploreFor({ leisure: 'playground', indoor: 'yes' }), ['indoor_play']);
   assert.deepEqual(exploreFor({ leisure: 'indoor_play' }), ['indoor_play']);
+  // Play spaces tagged as something else (owner, Nov 2026)
+  assert.deepEqual(exploreFor({ shop: 'yes', name: 'Wiggle Room' }), ['indoor_play']);
+  assert.deepEqual(exploreFor({ amenity: 'restaurant', name: 'Playdate PDX' }), ['indoor_play']);
+  assert.deepEqual(exploreFor({ amenity: 'cafe', name: 'Greatroom Play & Cafe' }), ['indoor_play']);
+  assert.deepEqual(exploreFor({ amenity: 'kindergarten', name: 'Sunshine Play School' }), [], 'preschools are not play spaces');
+  assert.deepEqual(exploreFor({ shop: 'sports', name: 'Play It Again Sports' }), [], 'a name with play in it is not enough');
   assert.deepEqual(exploreFor({ tourism: 'zoo' }), ['nature']);
   assert.deepEqual(exploreFor({ tourism: 'museum', museum: 'art' }), ['art']);
   assert.deepEqual(exploreFor({ tourism: 'museum', museum: 'children' }), ['science']);

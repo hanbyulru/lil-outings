@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { seedInterestRules } from './adapters/manual.js';
 import { runSummary, recordRun } from './runlog.js';
 import { checkCurated } from './curated.js';
+import { findPlaceLeads } from './leads.js';
 import { venueQuery } from './adapters/activenet.js';
 import { EVENT_ADAPTERS, PLACE_ADAPTERS, PROGRAM_ADAPTERS, CLASS_ADAPTERS } from './adapters/index.js';
 import { normalizeEvent, withinHorizon, normalizeVenueKey, guessVenue } from './normalize.js';
@@ -218,6 +219,10 @@ export async function refresh({ offline = false, now = new Date(), useLLM = true
   const manualSrc = sources.events.find((x) => x.type === 'manual' && x.enabled);
   const curated = manualSrc ? await checkCurated({ seedFile: manualSrc.config?.file || 'config/events.seed.json', statePath: `${cacheDir}/curated-state.json`, http: ctx.http, today, kept, sourceId: manualSrc.id, offline: !!off, log }) : [];
 
+  // Place leads: venues linked from parent-blog roundups that we don't list yet (admin dashboard; owner, Nov 2026).
+  // Known = every hand-entered place (class providers and closed ones included) plus everything on the site.
+  const placeLeads = await findPlaceLeads({ statePath: `${cacheDir}/place-leads-state.json`, places: [...readJson('config/places.seed.json'), ...places], http: ctx.http, today, offline: !!off, log });
+
   mkdirSync(outDir, { recursive: true });
   const meta = {
     generated_at: now.toISOString(), today, mode: offline ? 'demo (sample feeds)' : 'live',
@@ -236,6 +241,7 @@ export async function refresh({ offline = false, now = new Date(), useLLM = true
   writeFileSync(`${outDir}/runs.json`, JSON.stringify(history));
   writeFileSync(`${outDir}/curated.json`, JSON.stringify(curated, null, 1));
   writeFileSync(`${outDir}/classes.json`, JSON.stringify(classes));
+  writeFileSync(`${outDir}/place_leads.json`, JSON.stringify(placeLeads, null, 1));
   writeFileSync(`${outDir}/class_providers.json`, JSON.stringify(classProviders.map(({ id, name, kind, explore, address, url, lat, lon, chain, note }) => ({ id, name, kind, explore, address, url, lat, lon, chain: chain || null, note: note || '' })), null, 1));
   log(`published ${kept.length} events, ${programs.length} programs, ${places.length} places -> ${outDir}`);
   return { events: kept, places, programs, meta };

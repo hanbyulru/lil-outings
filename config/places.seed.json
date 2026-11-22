@@ -1418,7 +1418,7 @@
   "lat": 45.48094,
   "lon": -122.56827,
   "address": "5716 SE 92nd Ave, Portland, OR 97266",
-  "url": "https://zoiglhaus.com",
+  "url": "https://thezedpdx.com",
   "hours_text": "Check site for current hours",
   "age_min": 0,
   "age_max": 8,
@@ -1454,6 +1454,7 @@
  },
  {
   "id": "seed-posies",
+  "url": "https://posiescafe.com",
   "name": "Posie's Bakery & Cafe",
   "kind": "cafe",
   "lat": 45.58258,
@@ -2267,5 +2268,63 @@
   "explore": [
    "eateries"
   ]
+ },
+ {
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "id": "seed-greatroom",
+  "name": "Greatroom Play & Cafe",
+  "age_min": 0,
+  "age_max": 8,
+  "kind": "play",
+  "lat": 45.51587,
+  "lon": -122.84024,
+  "address": "15900 SW Regatta Ln, Suite 105, Beaverton, OR 97006",
+  "url": "https://greatroomkids.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play",
+   "eateries"
+  ],
+  "note": "Play cafe with four zones (the towering Park Hill, a jungle gym, party rooms) and a parent lounge with real espresso. Socks required; adults free."
+ },
+ {
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "id": "seed-wiggleroom",
+  "name": "The Wiggle Room",
+  "age_min": 0,
+  "age_max": 7,
+  "kind": "play",
+  "lat": 45.53695,
+  "lon": -122.62042,
+  "address": "1925 NE 42nd Ave, Suite C, Portland, OR 97213",
+  "url": "https://www.thewiggleroom.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "2,000 sq ft padded indoor playground in the Hollywood District for ages 0-7, with a separate area for babies."
+ },
+ {
+  "interests": [],
+  "hours_text": "Check site for current hours",
+  "id": "seed-leka",
+  "name": "LEKA Playland",
+  "age_min": 0,
+  "age_max": 5,
+  "kind": "play",
+  "lat": 45.42067,
+  "lon": -122.75346,
+  "address": "7405 SW Tech Center Dr, Suite 120, Tigard, OR 97223",
+  "url": "https://www.lekaplayland.com/",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "indoor_play"
+  ],
+  "note": "Calm, modern indoor playground for ages 0-5 (\"leka\" is Swedish for play), designed to be less overstimulating than the usual play area."
  }
 ]

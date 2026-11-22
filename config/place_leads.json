@@ -1,0 +1,11 @@
+{
+ "_about": "Roundup pages the pipeline reads every run to find venues we don't list yet (src/leads.js; owner, Nov 2026). Each linked venue website not matching a known place shows in the admin dashboard as a possible new place. Add pages that keep up-to-date lists (parent blogs, local guides); sites that block bots (Travel Portland) are left out. `ignore`: domains the owner has looked at and doesn't want (not kid places, closed, class providers already set aside...). `skip_domains`: links that are never venues on these pages (photographers, sponsors).",
+ "pages": [
+  { "label": "Bridgetown Baby: indoor play spaces", "kind": "indoor_play", "url": "https://www.bridgetownbaby.com/blog/indoor-play-spaces-in-the-portland-or-vancouver-wa-area" },
+  { "label": "Bridgetown Baby: best indoor playgrounds", "kind": "indoor_play", "url": "https://www.bridgetownbaby.com/blog/indoor-playground-portland-oregon" },
+  { "label": "PDX Parent: indoor play spaces", "kind": "indoor_play", "url": "https://pdxparent.com/pdx-indoor-gyms-and-pools/" },
+  { "label": "PDX Parent: restaurants with play spaces", "kind": "eateries", "url": "https://pdxparent.com/pdx-restaurants-with-play-spaces/" }
+ ],
+ "skip_domains": ["jennicurtice.com", "nataliebroders.com", "babybluesconnection.org", "cedarwoodschool.org", "visitvancouverwa.com"],
+ "ignore": []
+}
