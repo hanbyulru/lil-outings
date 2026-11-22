@@ -9,6 +9,8 @@ const TEXT_COLORS = { books: '#9A6B00', holidays: '#5E6672' };
 const LABEL = { books: 'Storytime', art: 'Music & Art', nature: 'Animals & Nature', science: 'Science', trains: 'Vehicles', play: 'Play', holidays: 'Holidays' };
 
 // The headline's day picker. [value, phrase in the headline, menu label]
+// "All upcoming days" (owner, Nov 2026: hidden, maybe for good; it was the holiday mode's day). true brings it back.
+const SHOW_UPCOMING = false;
 const WHEN = [['today', 'today', 'Today'], ['tomorrow', 'tomorrow', 'Tomorrow'], ['week', 'this week', 'This week'], ['weekend', 'this weekend', 'This weekend'], ['nextweek', 'next week', 'Next week'], ['upcoming', 'all upcoming days', 'All upcoming days']];
 // The headline's "what" picker (owner, Nov 2026). [value, underlined phrase, words after it, menu label, interest tag or null]
 // Only the first part is the underlined menu; "to do" / "to go to" sit outside the underline. 'other' = no interest tag.
@@ -418,9 +420,10 @@ function renderProgram(p) {
  *  "This week" becomes "Next week" (Mon-Fri) and "This weekend" becomes "Next weekend" (Sat-Sun); the full Next week option is hidden. */
 function whenOptions() {
   const d = NOW().date;
-  let opts = holidaysLive() ? WHEN : WHEN.filter((w) => w[0] !== 'upcoming'); // All upcoming days is a holiday-season option
-  if (isFriday(d) || isSaturday(d)) opts = WHEN.filter((w) => w[0] !== 'week'); // Fri: today ends the week; Sat: it's over
-  else if (isSunday(d)) opts = WHEN.filter((w) => w[0] !== 'nextweek').map((w) => (w[0] === 'week' ? ['week', 'next week', 'Next week'] : w[0] === 'weekend' ? ['weekend', 'next weekend', 'Next weekend'] : w));
+  const base = SHOW_UPCOMING && holidaysLive() ? WHEN : WHEN.filter((w) => w[0] !== 'upcoming'); // All upcoming days: holiday season only, and switched off for now
+  let opts = base;
+  if (isFriday(d) || isSaturday(d)) opts = base.filter((w) => w[0] !== 'week'); // Fri: today ends the week; Sat: it's over
+  else if (isSunday(d)) opts = base.filter((w) => w[0] !== 'nextweek').map((w) => (w[0] === 'week' ? ['week', 'next week', 'Next week'] : w[0] === 'weekend' ? ['weekend', 'next weekend', 'Next weekend'] : w));
   // The week with Thanksgiving in it is "Thanksgiving week", with autumn colors (owner, Nov 2026).
   return opts.map((w) => (/week$/.test(w[0]) && rangeHas(w[0], thanksgiving(+d.slice(0, 4))) ? [w[0], 'Thanksgiving week', 'Thanksgiving week', 'autumn'] : w));
 }
@@ -482,7 +485,7 @@ function renderHeadline() {
 /** After a tap in the interest or age menu: the menu stays open (multi-select) and keeps focus; elsewhere (e.g. "See all happenings" on an empty day) it's a one-off. */
 function afterPick(t, kind, sel) {
   S.sel = null;
-  if (kind === 'what') { if (holidayMode()) S.when = 'upcoming'; else if (S.when === 'upcoming') S.when = DEFAULT_WHEN; } // owner, Nov 2026
+  if (kind === 'what') { if (holidayMode() && SHOW_UPCOMING) S.when = 'upcoming'; else if (S.when === 'upcoming') S.when = DEFAULT_WHEN; } // owner, Nov 2026
   const inMenu = !!t.closest('.menu');
   if (!inMenu) S.open = null;
   renderHeadline(); renderToday();
@@ -744,7 +747,7 @@ document.addEventListener('click', (ev) => {
     if (go.dataset.holigo === 'events') {
       S.whats = ['holidays']; saveWhats(); S.sel = null;
       if (S.hint) { S.hint = false; markHintSeen(); } // they've used the menus now
-      S.when = 'upcoming'; // every holiday event from today on (owner, Nov 2026)
+      if (SHOW_UPCOMING) S.when = 'upcoming'; // every holiday event from today on (owner, Nov 2026)
       if (location.hash === '#places') location.hash = '#events';
       renderHeadline(); renderToday();
     }
@@ -959,7 +962,7 @@ load().then((d) => {
   if (NOW().hour >= EVENING_HOUR) S.when = 'tomorrow';
   DEFAULT_WHEN = S.when;
   S.whats = loadWhats();
-  if (holidayMode()) S.when = 'upcoming';
+  if (holidayMode() && SHOW_UPCOMING) S.when = 'upcoming';
   renderHeadline(); renderToday(); renderMore(); renderFoot();
   maybeHolidaySplash();
 }).catch((e) => { $('#today-inner').innerHTML = `<p>Could not load data: ${esc(e.message)}. Run <code>npm run refresh:demo</code> then <code>npm run serve</code>.</p>`; });
