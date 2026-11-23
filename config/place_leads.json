@@ -116,10 +116,11 @@
  ],
  "ignore": [
   "hammerandjacks.com",
+  "kowabungapdx.com",
   "nestplayground.com",
   "pileaplay.com",
   "playforestkids.com",
   "raindrops.fun"
  ],
- "_ignore_why": "Nov 2026: hammerandjacks.com (site gone), raindrops.fun and pileaplay.com (domains dead), playforestkids.com (domain taken over by spam), nestplayground.com (blank placeholder site): likely closed."
+ "_ignore_why": "Nov 2026: hammerandjacks.com (site gone), raindrops.fun and pileaplay.com (domains dead), playforestkids.com (domain taken over by spam), nestplayground.com (blank placeholder site): likely closed. kowabungapdx.com: permanently closed (owner, Nov 2026)."
 }
