@@ -67,6 +67,16 @@ function fitsWhat(e) {
   const t = tagsOf(e);
   return S.whats.some((v) => (v === 'other' ? t.length === 0 : t.includes(v)));
 }
+/**
+ * Holiday attractions that run every day for weeks (Santa photos, ZooLights, light displays: a holiday-tagged daily
+ * series, markSeries) sat at the top of every day and made the page feel static (owner, Nov 2026). They show only when
+ * Holidays is picked while the holiday guide is live, and not at all before it launches. One-off holiday events (tree
+ * lightings, a ships parade night) show as usual.
+ */
+function fitsSeason(e) {
+  if (e.series?.pattern !== 'daily' || !(e.interests || []).includes('holidays')) return true; // raw tags: tagsOf hides Holidays before launch
+  return holidaysLive() && S.whats.includes('holidays');
+}
 /** Toggle v in a pick list, keeping the menu's order; picking every option is the same as picking none. */
 function togglePickIn(list, v, order) {
   const next = list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -500,9 +510,9 @@ function renderToday() {
   const opts = { when: S.when, loc: S.loc, age: null }; // ages are filtered below (several groups can be picked)
   const multiDay = S.when === 'weekend' || S.when === 'week' || S.when === 'nextweek' || S.when === 'upcoming';
   // A repeating series shows once, on its soonest date in view, labeled "Repeats weekdays until Dec 17" (owner, Nov 2026).
-  let events = filterEvents(DATA.events, opts, c).filter(fitsWhat).filter(fitsAge);
+  let events = filterEvents(DATA.events, opts, c).filter(fitsWhat).filter(fitsAge).filter(fitsSeason);
   if (multiDay) events = collapseSeries(events);
-  const over = S.when === 'today' ? filterEvents(DATA.events, opts, { ...c, nowMin: null }).filter(fitsWhat).filter(fitsAge).length - events.length : 0;
+  const over = S.when === 'today' ? filterEvents(DATA.events, opts, { ...c, nowMin: null }).filter(fitsWhat).filter(fitsAge).filter(fitsSeason).length - events.length : 0;
   events.forEach((e, i) => { e._n = i + 1; });
   const bar = `<div class="todaybar"><span class="count">${events.length} ${events.length === 1 ? 'thing' : 'things'} to do</span><span class="muted">${esc(rangeLabel(S.when))}${over > 0 ? ` · ${over} earlier ${over === 1 ? 'one is' : 'ones are'} over` : ''}</span><button class="tog maptoggle ${S.showMap ? 'on' : ''}" data-showmap>${S.showMap ? 'Hide map' : 'Map'}</button></div>`;
   let body;
