@@ -109,6 +109,9 @@ Google Analytics 4, Measurement ID `G-VY8N6BJX9H` (tag in `web/index.html`; not 
 | `open_event_details` | `event_title` | an event's Details link |
 | `open_place_site` | `place_name`, `kind` | a place's website link |
 | `open_subscribe` | `from` (header, holidays, auto) | the Get updates dialog opens (`auto`: the one-time prompt after 2 minutes of use) |
+| `save` | `type` (event, place), `action` (add, remove) | a heart is tapped (saved on this device) |
+| `add_to_calendar` | `to` (google, ics) | an event goes to Google Calendar or downloads as .ics |
+| `open_saved` | `n` (saved items) | the Saved list opens |
 | `open_partner` | | the Partner with us dialog opens |
 | `open_partner_form` | | its Get in touch button (the form) |
 | `partner_enquiry` | `interest` | the partner form is sent |

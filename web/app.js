@@ -1,3 +1,4 @@
+import { googleCalendarUrl, icsText } from './calendar.js';
 import { filterEvents, filterPlaces, filterPrograms, whenRange, isFriday, isSaturday, isSunday, markSeries, collapseSeries } from './query.js';
 import { initMap, showPins } from './map.js';
 
@@ -346,6 +347,30 @@ function showMoreButtons() {
 }
 addEventListener('resize', () => requestAnimationFrame(showMoreButtons));
 
+/**
+ * Saved on this device (owner, Nov 2026; accounts plan Phase 0): a heart on events and places. Kept in localStorage as
+ * small snapshots, so the Saved list still shows an event after it leaves the feed. Accounts will sync these later.
+ */
+const SAVED_KEY = 'lilOutings.saved';
+function loadSaved() {
+  try { const s = JSON.parse(localStorage.getItem(SAVED_KEY) || '{}'); return { events: s.events || {}, places: s.places || {} }; } catch { return { events: {}, places: {} }; }
+}
+let SAVED = loadSaved();
+function storeSaved() { try { localStorage.setItem(SAVED_KEY, JSON.stringify(SAVED)); } catch { /* storage blocked: kept for this visit only */ } }
+const eventSnap = (e) => ({ id: e.id, title: e.title, date: e.date, start: e.start, end: e.end, all_day: !!e.all_day, start_min: e.start_min ?? null, end_min: e.end_min ?? null, venue_name: e.venue_name || '', address: e.address || '', neighborhood: e.neighborhood || '', url: e.url || '', description: String(e.description || '').slice(0, 300), saved_at: new Date().toISOString() });
+const placeSnap = (p) => ({ id: p.id, name: p.name, kind: p.kind || '', address: p.address || '', neighborhood: p.neighborhood || '', url: p.url || '', saved_at: new Date().toISOString() });
+const isSaved = (type, id) => !!SAVED[type === 'event' ? 'events' : 'places'][id];
+const savedCount = () => Object.keys(SAVED.events).length + Object.keys(SAVED.places).length;
+const HEART = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 5.5 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
+const heartBtn = (type, id, name) => `<button class="heart${isSaved(type, id) ? ' on' : ''}" type="button" data-save="${type}:${esc(id)}" aria-pressed="${isSaved(type, id)}" aria-label="${isSaved(type, id) ? 'Saved' : 'Save'} ${esc(name || '')}">${HEART}</button>`;
+/** "Add to calendar": Google Calendar link, or an .ics file for Apple Calendar and Outlook. */
+const calMenu = (e) => `<details class="calmenu"><summary>Add to calendar</summary><div class="calopts"><a href="${esc(googleCalendarUrl(e))}" target="_blank" rel="noopener" data-calgo="google">Google Calendar</a><button type="button" data-ics="${esc(e.id)}">Apple / Outlook (.ics)</button></div></details>`;
+function downloadIcs(e) {
+  const url = URL.createObjectURL(new Blob([icsText(e)], { type: 'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = `${String(e.title || 'event').replace(/[^\w]+/g, '-').slice(0, 50)}.ics`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
 /** "Repeats weekdays until Dec 17" for an event in a repeating series (markSeries in query.js); nothing on its last date. */
 function repeatsLine(e) {
   const r = e.series; if (!r || e.date >= r.last) return '';
@@ -358,14 +383,14 @@ function renderEvent(e, n) {
   const reg = e.registration === 'drop_in' ? 'Drop-in' : e.registration === 'required' ? 'Registration required' : '';
   const desc = esc((e.description || '').replace(/https?:\/\/\S+/g, '').trim());
   const open = S.expanded.has(e.id);
-  return `<article class="ev ${S.sel === e.id ? 'sel' : ''}" data-ev="${e.id}">
+  return `<article class="ev ${S.sel === e.id ? 'sel' : ''}" data-ev="${e.id}">${heartBtn('event', e.id, e.title)}
     <div class="time"><div class="num" style="background:${colorOf(e)};color:${onFill(colorOf(e))}">${n}</div><div class="big">${esc(e.start_min != null ? fmtMin(e.start_min).replace(' ', '') : 'All day')}</div>${e.end_min != null ? `<div class="small">to ${esc(fmtMin(e.end_min))}</div>` : ''}</div>
     <span class="bar4" style="background:${colorOf(e)}"></span>
     <div class="body">${tagChips(e)}
     <h3>${esc(e.title)}</h3><div class="where">${e.venue_name ? `<b>${esc(e.venue_name)}</b>` : 'Location on source page'}${e.neighborhood ? ' · ' + esc(e.neighborhood) : ''}${e.miles != null ? ` · ${e.miles.toFixed(1)} mi` : ''}</div>
     ${repeatsLine(e)}
     ${desc ? `<p class="desc ${open ? 'open' : ''}">${desc}</p><button class="more" type="button" data-more="${e.id}" aria-expanded="${open}" hidden>${open ? 'less' : 'more'}</button>` : ''}
-    <div class="meta"><span>${esc(age)}</span>${cost}<span>${esc(reg)}</span>${srcLine(e)}${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">Details ↗</a>` : ''}</div></div></article>`;
+    <div class="meta"><span>${esc(age)}</span>${cost}<span>${esc(reg)}</span>${srcLine(e)}${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">Details ↗</a>` : ''}${calMenu(e)}</div></div></article>`;
 }
 
 /** Card banner: a Wikimedia Commons photo with its credit, or a mosaic of the category's tiles. */
@@ -413,12 +438,12 @@ function renderChain(g, catId) {
   const c = lookOf(catId)[1], f = g.locs[0];
   const label = (p) => p.name.replace(g.name, '').replace(/^[\s·–-]+/, '').trim() || p.neighborhood || p.address;
   const locs = g.locs.map((p) => `<li><b>${p.url && p.url !== f.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(label(p))} ↗</a>` : esc(label(p))}</b>${p.neighborhood && p.neighborhood !== label(p) ? ` · ${esc(p.neighborhood)}` : ''}<br><span class="addr">${esc(p.address || '')}</span>${p.alert ? `<br><span class="alert">${esc(p.alert)}</span>` : ''}</li>`).join('');
-  return `<article class="place chain">${banner(f, catId)}<div class="kind">${dot(c)}${esc(f.kind || 'place')} · ${g.locs.length} locations</div><h3>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(g.name)} ↗</a>` : esc(g.name)}</h3>${f.note ? `<p>${esc(f.note)}</p>` : ''}<ul class="locs">${locs}</ul><p style="font-size:14px">${f.cost === 'free' ? 'Free' : f.price ? esc(f.price) : f.cost === 'paid' ? 'Paid' : ''} · Ages ${f.age_min ?? 0}–${f.age_max ?? 12}${f.hours_text ? ' · ' + esc(f.hours_text) : ''}</p></article>`;
+  return `<article class="place chain">${heartBtn('place', f.id, g.name)}${banner(f, catId)}<div class="kind">${dot(c)}${esc(f.kind || 'place')} · ${g.locs.length} locations</div><h3>${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(g.name)} ↗</a>` : esc(g.name)}</h3>${f.note ? `<p>${esc(f.note)}</p>` : ''}<ul class="locs">${locs}</ul><p style="font-size:14px">${f.cost === 'free' ? 'Free' : f.price ? esc(f.price) : f.cost === 'paid' ? 'Paid' : ''} · Ages ${f.age_min ?? 0}–${f.age_max ?? 12}${f.hours_text ? ' · ' + esc(f.hours_text) : ''}</p></article>`;
 }
 function renderPlace(p, catId) {
   if (p.chainGroup) return renderChain(p, catId);
   const c = lookOf(catId)[1];
-  return `<article class="place">${banner(p, catId)}<div class="kind">${dot(c)}${esc(p.kind || 'place')}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}${p.miles != null ? ` · ${p.miles.toFixed(1)} mi` : ''}</div><h3>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>` : esc(p.name)}</h3>${p.address ? `<p class="addr">${esc(p.address)}</p>` : ''}${p.alert ? `<p class="alert">${esc(p.alert)}</p>` : ''}${p.note ? `<p>${esc(p.note)}</p>` : ''}<p style="font-size:14px">${p.cost === 'free' ? 'Free' : p.price ? esc(p.price) : p.cost === 'paid' ? 'Paid' : ''} · Ages ${p.age_min ?? 0}–${p.age_max ?? 12}${p.hours_text ? ' · ' + esc(p.hours_text) : ''}${p.verified ? '' : ' · from OpenStreetMap'}</p></article>`;
+  return `<article class="place">${heartBtn('place', p.id, p.name)}${banner(p, catId)}<div class="kind">${dot(c)}${esc(p.kind || 'place')}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}${p.miles != null ? ` · ${p.miles.toFixed(1)} mi` : ''}</div><h3>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>` : esc(p.name)}</h3>${p.address ? `<p class="addr">${esc(p.address)}</p>` : ''}${p.alert ? `<p class="alert">${esc(p.alert)}</p>` : ''}${p.note ? `<p>${esc(p.note)}</p>` : ''}<p style="font-size:14px">${p.cost === 'free' ? 'Free' : p.price ? esc(p.price) : p.cost === 'paid' ? 'Paid' : ''} · Ages ${p.age_min ?? 0}–${p.age_max ?? 12}${p.hours_text ? ' · ' + esc(p.hours_text) : ''}${p.verified ? '' : ' · from OpenStreetMap'}</p></article>`;
 }
 
 function renderProgram(p) {
@@ -769,6 +794,63 @@ document.addEventListener('click', (ev) => {
 });
 holiDlg()?.addEventListener('cancel', () => { try { localStorage.setItem(holiKey(), '1'); } catch { /* not critical */ } }); // Esc
 
+/** Saved list (owner, Nov 2026): upcoming saved events by date, then saved places; earlier events fold into "Past". */
+const savedDlg = () => $('#saved');
+function renderSavedCount() {
+  const n = savedCount();
+  for (const el of document.querySelectorAll('[data-savedcount]')) { el.textContent = n ? String(n) : ''; el.hidden = !n; }
+}
+function renderSaved() {
+  const d = savedDlg(); if (!d) return;
+  const today = NOW().date;
+  const evs = Object.values(SAVED.events).sort((a, b) => String(a.start || a.date).localeCompare(String(b.start || b.date)));
+  const up = evs.filter((e) => (e.date || '') >= today), past = evs.filter((e) => (e.date || '') < today);
+  const pls = Object.values(SAVED.places).sort((a, b) => a.name.localeCompare(b.name));
+  const when = (e) => `${fmtDay(e.date, { weekday: 'short', month: 'short', day: 'numeric' })}${e.start_min != null && !e.all_day ? ` · ${fmtMin(e.start_min)}` : ''}`;
+  const evRow = (e) => `<li class="srow"><div class="sinfo"><div class="swhen">${esc(when(e))}</div><b>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)} ↗</a>` : esc(e.title)}</b><div class="swhere">${esc([e.venue_name, e.neighborhood].filter(Boolean).join(' · '))}</div>${(e.date || '') >= today ? calMenu(e) : ''}</div>${heartBtn('event', e.id, e.title)}</li>`;
+  const plRow = (p) => `<li class="srow"><div class="sinfo"><div class="swhen">${esc(String(p.kind || 'Place').replace(/^./, (c) => c.toUpperCase()))}</div><b>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>` : esc(p.name)}</b><div class="swhere">${esc([p.address, p.neighborhood].filter(Boolean)[0] || '')}</div></div>${heartBtn('place', p.id, p.name)}</li>`;
+  const body = !evs.length && !pls.length
+    ? `<p class="sempty">Tap the ${HEART} on any event or place to keep it here.</p>`
+    : `${up.length ? `<h3>Coming up</h3><ul class="slist">${up.map(evRow).join('')}</ul>` : ''}${pls.length ? `<h3>Places</h3><ul class="slist">${pls.map(plRow).join('')}</ul>` : ''}${past.length ? `<details class="spast"><summary>Past (${past.length})</summary><ul class="slist">${past.map(evRow).join('')}</ul><button class="linkbtn" type="button" data-clearpast>Clear past events</button></details>` : ''}`;
+  d.querySelector('.savedbody').innerHTML = body;
+}
+document.addEventListener('click', (ev) => {
+  const sv = ev.target.closest('[data-save]');
+  if (sv) {
+    ev.preventDefault(); ev.stopPropagation();
+    const [type, id] = sv.dataset.save.split(':');
+    const bucket = type === 'event' ? 'events' : 'places';
+    if (SAVED[bucket][id]) { delete SAVED[bucket][id]; track('save', { type, action: 'remove' }); }
+    else {
+      const item = type === 'event' ? DATA.events.find((e) => e.id === id) : DATA.places.find((p) => p.id === id);
+      if (!item) return;
+      SAVED[bucket][id] = type === 'event' ? eventSnap(item) : placeSnap(item); track('save', { type, action: 'add' });
+    }
+    storeSaved();
+    const on = !!SAVED[bucket][id];
+    for (const b of document.querySelectorAll(`[data-save="${CSS.escape(sv.dataset.save)}"]`)) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', `${on ? 'Saved' : 'Save'}`); }
+    renderSavedCount();
+    if (savedDlg()?.open && !on) renderSaved();
+    return;
+  }
+  const ics = ev.target.closest('[data-ics]');
+  if (ics) {
+    const id = ics.dataset.ics;
+    const e = DATA.events.find((x) => x.id === id) || SAVED.events[id];
+    if (e) { downloadIcs(e); track('add_to_calendar', { to: 'ics' }); }
+    ics.closest('details')?.removeAttribute('open');
+    return;
+  }
+  if (ev.target.closest('[data-calgo]')) { track('add_to_calendar', { to: 'google' }); ev.target.closest('details')?.removeAttribute('open'); return; }
+  if (ev.target.closest('[data-openSaved],[data-opensaved]')) { renderSaved(); savedDlg().showModal(); track('open_saved', { n: savedCount() }); return; }
+  if (ev.target.closest('[data-savedclose]')) { savedDlg().close(); return; }
+  if (ev.target.closest('[data-clearpast]')) { const today = NOW().date; for (const [id, e] of Object.entries(SAVED.events)) if ((e.date || '') < today) delete SAVED.events[id]; storeSaved(); renderSavedCount(); renderSaved(); return; }
+  if (ev.target === savedDlg()) { const r = savedDlg().getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) savedDlg().close(); }
+  // Clicking elsewhere closes an open calendar menu.
+  for (const m of document.querySelectorAll('details.calmenu[open]')) if (!m.contains(ev.target)) m.removeAttribute('open');
+});
+addEventListener('storage', (ev) => { if (ev.key === SAVED_KEY) { SAVED = loadSaved(); renderSavedCount(); } }); // another tab saved something
+
 const subDlg = () => $('#subscribe');
 function openSubscribe(from) {
   const d = subDlg(); d.dataset.from = from; d.querySelector('form').reset(); d.querySelector('.err')?.remove(); d.classList.remove('joined');
@@ -904,7 +986,7 @@ document.addEventListener('click', (ev) => {
 });
 document.addEventListener('click', (ev) => {
   const c = ev.target.closest('[data-ev]');
-  if (!c || ev.target.closest('a, [data-more]')) return;
+  if (!c || ev.target.closest('a, [data-more], [data-save], .calmenu')) return; // the heart and the calendar menu don't select the card
   const fromMap = !!c.closest('.map'); // a row in the map's card: bring its event into view in the list
   S.sel = c.dataset.ev; const y = scrollY; renderToday(); scrollTo(0, y);
   if (fromMap) scrollToCard(c.dataset.ev);
@@ -975,4 +1057,5 @@ load().then((d) => {
   if (holidayMode() && SHOW_UPCOMING) S.when = 'upcoming';
   renderHeadline(); renderToday(); renderMore(); renderFoot();
   maybeHolidaySplash();
+  renderSavedCount();
 }).catch((e) => { $('#today-inner').innerHTML = `<p>Could not load data: ${esc(e.message)}. Run <code>npm run refresh:demo</code> then <code>npm run serve</code>.</p>`; });

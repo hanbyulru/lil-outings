@@ -449,3 +449,42 @@ body.holimode .ev .tag[style*="--c:#9AA3AE"]{background:linear-gradient(135deg,r
 .whenmenu button.upcomingitem small{font-style:italic}
 .whenmenu button.upcomingitem:disabled{cursor:default;opacity:.5}
 .whenmenu button.upcomingitem:disabled:hover{background:transparent}
+
+/* Saved on this device + Add to calendar (owner, Nov 2026; accounts plan Phase 0) */
+.heart{position:absolute;top:14px;right:10px;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;transition:transform .15s,color .15s,background .15s}
+.heart svg path{fill:none;stroke:currentColor;stroke-width:1.9}
+.heart:hover,.heart:focus-visible{color:var(--ink);background:rgba(22,24,29,.06);outline:none}
+.heart.on{color:#E4559B}
+.heart.on svg path{fill:currentColor;stroke:currentColor}
+.heart:active{transform:scale(.88)}
+.ev h3{padding-right:40px}
+.place{position:relative}
+.place > .heart{top:10px;right:10px;background:rgba(251,248,243,.92);box-shadow:0 1px 4px rgba(22,24,29,.15)}
+.place > .heart:hover{background:#fff}
+.calmenu{position:relative;font-weight:600}
+.calmenu summary{list-style:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.calmenu summary::-webkit-details-marker{display:none}
+.calmenu summary::after{content:' ▾';font-size:11px;text-decoration:none;display:inline-block;margin-left:2px}
+.calmenu .calopts{position:absolute;z-index:20;left:0;top:calc(100% + 6px);display:grid;min-width:210px;background:#fff;border:1px solid var(--hair2);border-radius:12px;box-shadow:0 8px 24px rgba(22,24,29,.14);padding:6px}
+.calmenu .calopts a,.calmenu .calopts button{display:block;text-align:left;padding:10px 12px;border-radius:8px;font:inherit;font-weight:600;font-size:14px;color:var(--ink);background:none;border:0;text-decoration:none;cursor:pointer}
+.calmenu .calopts a:hover,.calmenu .calopts button:hover{background:var(--sun)}
+.savedbtn{display:inline-flex;margin-right:8px}
+.savedbtn .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#E4559B;color:#fff;font-size:12px;font-weight:700}
+.savedbtn .cnt[hidden]{display:none}
+dialog.savedlist{max-width:560px;width:calc(100vw - 32px)}
+dialog.savedlist h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 0 6px}
+.slist{list-style:none;margin:0;padding:0}
+.srow{position:relative;display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--hair)}
+.srow .sinfo{flex:1;min-width:0}
+.srow .swhen{font-size:13px;font-weight:700;color:var(--muted)}
+.srow b a{text-decoration:underline;text-underline-offset:3px}
+.srow .swhere{font-size:14px;color:var(--muted)}
+.srow .calmenu{margin-top:6px;font-size:14px}
+.srow .heart{position:static;flex:none;width:36px;height:36px}
+.sempty{color:var(--muted)}
+.sempty svg{vertical-align:-4px;width:18px;height:18px}
+.sempty svg path{fill:none;stroke:currentColor;stroke-width:1.9}
+.spast{margin-top:18px}
+.spast summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:6px 0;font:inherit;font-size:14px;color:var(--muted);text-decoration:underline;cursor:pointer}
+@media (max-width:700px){.savedbtn .lbl{display:none}.savedbtn{padding:7px 10px;margin-right:6px}.heart{top:8px;right:0}}

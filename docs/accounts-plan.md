@@ -80,7 +80,16 @@ Recommended: **email code** (type your email, get a 6-digit code; no password to
 - Email codes: Resend/Postmark free tiers (about 3,000 or 100 emails a month), then roughly $10-20/month.
 - Google sign-in: free.
 
-## Open decisions for the owner
+## Decisions (owner, Nov 29 2026)
+1. Backend: **Cloudflare Workers + D1**.
+2. Sign-in: **email code + Google**.
+3. Admin edits: **stored in the database, applied by the pipeline** (with an audit log).
+4. Order: **Phase 0 first** (calendar buttons and device saves), then accounts.
+
+## Progress
+- Phase 0 built on this branch: "Add to calendar" on event cards and in the Saved list (`web/calendar.js`, tested in `test/calendar.test.js`), hearts on events and places saved in localStorage (`lilOutings.saved`, snapshots so the list outlives the feed), a "Saved" header button with a count, and the Saved dialog (coming up / places / past). GA: `save`, `add_to_calendar`, `open_saved`.
+
+## Open decisions (answered above, kept for the record)
 1. Backend: Cloudflare Workers + D1 (recommended), Supabase, or Firebase.
 2. Sign-in methods: email code + Google (recommended), email only, or add Apple later.
 3. Admin edits: stored in the database and applied by the pipeline (recommended: instant, with an audit log), or written back to the repo as JSON commits (Git history, slower).
