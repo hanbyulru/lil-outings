@@ -67,8 +67,8 @@ jobs:
         env:
           # Claude tagging: Workload Identity Federation (no stored secret; owner, Dec 2026). These four IDs are
           # repository variables (Settings > Secrets and variables > Actions > Variables), not secrets. The job's
-          # "id-token: write" permission lets the pipeline ask GitHub for the identity token. An ANTHROPIC_API_KEY
-          # secret, while it still exists, takes precedence; delete it once federation works.
+          # "id-token: write" permission lets the pipeline ask GitHub for the identity token. Federation goes first; an
+          # ANTHROPIC_API_KEY secret, while it still exists, is the fallback if the exchange fails. Delete it once federation works.
           ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
           ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
           ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}

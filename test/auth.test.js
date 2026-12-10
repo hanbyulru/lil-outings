@@ -13,11 +13,19 @@ const fakeFetch = (calls, { expires = 600, fail } = {}) => async (url, init = {}
   throw new Error(`unexpected ${url}`);
 };
 
-test('auth: an API key wins and needs no exchange', async () => {
+test('auth: an API key alone is used as before; with federation set up, federation comes first', async () => {
   const calls = [];
-  const h = await makeAuth({ env: { ...fed, ANTHROPIC_API_KEY: 'sk-ant-api-x' }, fetchImpl: fakeFetch(calls) })();
+  const h = await makeAuth({ env: { ANTHROPIC_API_KEY: 'sk-ant-api-x' }, fetchImpl: fakeFetch(calls) })();
   assert.deepEqual(h, { 'x-api-key': 'sk-ant-api-x' });
   assert.equal(calls.length, 0);
+  const both = await makeAuth({ env: { ...fed, ANTHROPIC_API_KEY: 'sk-ant-api-x' }, fetchImpl: fakeFetch(calls) })();
+  assert.match(both.authorization, /^Bearer sk-ant-oat01-/, 'federation first, even with the old key still set');
+  const fallbackCalls = []; const warned = [];
+  const auth = makeAuth({ env: { ...fed, ANTHROPIC_API_KEY: 'sk-ant-api-x' }, fetchImpl: fakeFetch(fallbackCalls, { fail: true }), onFallback: (e) => warned.push(e.message) });
+  assert.deepEqual(await auth(), { 'x-api-key': 'sk-ant-api-x' }, 'a failed exchange falls back to the key');
+  assert.deepEqual(await auth(), { 'x-api-key': 'sk-ant-api-x' });
+  assert.equal(fallbackCalls.length, 2, 'and is not retried for every batch');
+  assert.equal(warned.length, 1);
   assert.equal(hasAnthropicAuth({}), false);
   assert.equal(hasAnthropicAuth(fed), true);
   assert.equal(federationConfig({ ANTHROPIC_FEDERATION_RULE_ID: 'x' }), null, 'needs the organization id too');
@@ -46,7 +54,7 @@ test('auth: the token is shared by concurrent callers and renewed before it expi
 });
 
 test('auth: a failed exchange says why, without leaking tokens', async () => {
-  const auth = makeAuth({ env: fed, fetchImpl: fakeFetch([], { fail: true }) });
+  const auth = makeAuth({ env: fed, fetchImpl: fakeFetch([], { fail: true }), onFallback: () => {} });
   await assert.rejects(auth(), (err) => /HTTP 400 \(match_subject_prefix\)/.test(err.message) && !/jwt|gh-request-token/.test(err.message));
   await assert.rejects(makeAuth({ env: {} })(), /No Claude API credentials/);
 });

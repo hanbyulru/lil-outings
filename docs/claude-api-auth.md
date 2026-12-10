@@ -18,14 +18,14 @@ our workflow, and Anthropic gives it a short-lived token for each run. Nothing s
    - `ANTHROPIC_FEDERATION_RULE_ID`
    - `ANTHROPIC_SERVICE_ACCOUNT_ID`
    - `ANTHROPIC_WORKSPACE_ID`
-3. **Switch over:** delete the `ANTHROPIC_API_KEY` secret (Secrets tab). While it exists it takes precedence. Then run the workflow (Actions -> Refresh and deploy -> Run workflow) and check the "Refresh listings" log has no "LLM batch ... failed" lines.
-4. **Clean up:** delete the old API key in the Console.
+3. **Test it:** in the Console wizard click **Listen again**, then run the workflow (Actions -> Refresh and deploy -> Run workflow). With the variables set, the pipeline tries federation first even while the old `ANTHROPIC_API_KEY` secret still exists, so the wizard should see the exchange within a few minutes. If it fails, the log says why ("Workload Identity Federation failed, using ANTHROPIC_API_KEY...") and the run carries on with the key.
+4. **Clean up:** once the wizard shows a successful exchange, delete the `ANTHROPIC_API_KEY` secret in GitHub and the old API key in the Console.
 
 ## How it works (src/classify/auth.js)
-- With `ANTHROPIC_API_KEY` set, requests use it as before.
-- Otherwise, with the federation variables set, the pipeline asks GitHub's OIDC endpoint for an identity token
+- With the federation variables set, the pipeline asks GitHub's OIDC endpoint for an identity token
   (the job has `permissions: id-token: write`), POSTs it to `https://api.anthropic.com/v1/oauth/token`
   (`grant_type` `urn:ietf:params:oauth:grant-type:jwt-bearer`), and sends the returned token as `authorization: Bearer`.
   The token is shared across the tagging batches and renewed (with a fresh identity token) a minute before it expires.
-- If anything fails, tagging falls back to the keyword rules for that run and the log says why
+- Without them, `ANTHROPIC_API_KEY` is used as before.
+- If the exchange fails, the run uses `ANTHROPIC_API_KEY` when it still exists, else the keyword rules, and the log says why
   (e.g. `match_subject_prefix` means the rule's repo/branch doesn't match the run).

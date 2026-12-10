@@ -1,6 +1,7 @@
 // Credentials for the Claude API (owner, Dec 2026: no more expiring keys).
-// 1. ANTHROPIC_API_KEY, when set, is used as before (x-api-key).
-// 2. Otherwise Workload Identity Federation: in GitHub Actions the workflow asks GitHub for a short-lived identity token
+// 1. With the federation variables set: Workload Identity Federation, falling back to ANTHROPIC_API_KEY if the exchange
+//    fails (so it can be tested before the key is deleted).
+// 2. Otherwise ANTHROPIC_API_KEY as before (x-api-key). Federation details: in GitHub Actions the workflow asks GitHub for a short-lived identity token
 //    (OIDC, audience https://api.anthropic.com) and exchanges it at /v1/oauth/token for a short-lived access token, sent
 //    as `authorization: Bearer`. Nothing secret is stored: the IDs below are plain repository variables.
 //    ANTHROPIC_FEDERATION_RULE_ID, ANTHROPIC_ORGANIZATION_ID, ANTHROPIC_SERVICE_ACCOUNT_ID, ANTHROPIC_WORKSPACE_ID
@@ -38,7 +39,7 @@ async function identityToken(env, fetchImpl) {
  * Headers that authenticate a request to the Claude API. Federation tokens are shared by concurrent callers and renewed a
  * minute before they expire.
  */
-export function makeAuth({ env = process.env, fetchImpl = fetch, now = () => Date.now() } = {}) {
+export function makeAuth({ env = process.env, fetchImpl = fetch, now = () => Date.now(), onFallback = (err) => console.warn(`Workload Identity Federation failed, using ANTHROPIC_API_KEY if set: ${err.message}`) } = {}) {
   let cached = null, pending = null;
   async function exchange(f) {
     const res = await fetchImpl(TOKEN_URL, {
@@ -62,14 +63,24 @@ export function makeAuth({ env = process.env, fetchImpl = fetch, now = () => Dat
     cached = { token: j.access_token, until: now() + Math.max(60, Number(j.expires_in) || 300) * 1000 };
     return cached.token;
   }
+  let failed = null; // a failed exchange isn't retried for every batch in the same run
   return async function headers(apiKey) {
     const key = apiKey || env.ANTHROPIC_API_KEY;
-    if (key) return { 'x-api-key': key };
     const f = federationConfig(env);
-    if (!f) throw new Error('No Claude API credentials: set ANTHROPIC_API_KEY, or the ANTHROPIC_FEDERATION_RULE_ID / ANTHROPIC_ORGANIZATION_ID variables');
+    // Federation first when it's set up (owner, Dec 2026: so it can be tested while the old key still exists); the key is
+    // the fallback if the exchange fails. Without federation variables, the key alone, as before.
+    if (!f) {
+      if (key) return { 'x-api-key': key };
+      throw new Error('No Claude API credentials: set ANTHROPIC_API_KEY, or the ANTHROPIC_FEDERATION_RULE_ID / ANTHROPIC_ORGANIZATION_ID variables');
+    }
     if (cached && cached.until - now() > 60000) return { authorization: `Bearer ${cached.token}` };
-    pending ||= exchange(f).finally(() => { pending = null; });
-    return { authorization: `Bearer ${await pending}` };
+    if (!failed) {
+      pending ||= exchange(f).finally(() => { pending = null; });
+      try { return { authorization: `Bearer ${await pending}` }; }
+      catch (err) { failed = err; onFallback?.(err); }
+    }
+    if (key) return { 'x-api-key': key };
+    throw failed;
   };
 }
 
