@@ -13,9 +13,21 @@ import { readFileSync } from 'node:fs';
 const AUDIENCE = 'https://api.anthropic.com';
 const TOKEN_URL = 'https://api.anthropic.com/v1/oauth/token';
 
+/**
+ * The IDs can also come as one block (owner, Dec 2026: the GitHub variable ANTHROPICAPI holds the lines copied from the
+ * Console's sample, e.g. "federation_rule_id": "fdrl_...", "organization_id": "...", ...), read from ANTHROPIC_WIF_CONFIG.
+ * JSON with or without braces; separate variables win over the block.
+ */
+export function parseWifBlock(text) {
+  const out = {};
+  for (const m of String(text || '').matchAll(/["']?(federation_rule_id|organization_id|service_account_id|workspace_id)["']?\s*[:=]\s*["']?([A-Za-z0-9_-]+)/g)) out[m[1]] = m[2];
+  return out;
+}
 export function federationConfig(env = process.env) {
-  if (!env.ANTHROPIC_FEDERATION_RULE_ID || !env.ANTHROPIC_ORGANIZATION_ID) return null;
-  return { rule: env.ANTHROPIC_FEDERATION_RULE_ID, org: env.ANTHROPIC_ORGANIZATION_ID, account: env.ANTHROPIC_SERVICE_ACCOUNT_ID || '', workspace: env.ANTHROPIC_WORKSPACE_ID || '' };
+  const b = parseWifBlock(env.ANTHROPIC_WIF_CONFIG);
+  const rule = env.ANTHROPIC_FEDERATION_RULE_ID || b.federation_rule_id, org = env.ANTHROPIC_ORGANIZATION_ID || b.organization_id;
+  if (!rule || !org) return null;
+  return { rule, org, account: env.ANTHROPIC_SERVICE_ACCOUNT_ID || b.service_account_id || '', workspace: env.ANTHROPIC_WORKSPACE_ID || b.workspace_id || '' };
 }
 /** Is there any way to reach the Claude API? (Without it, tagging uses the keyword rules.) */
 export const hasAnthropicAuth = (env = process.env, apiKey) => !!(apiKey || env.ANTHROPIC_API_KEY || federationConfig(env));

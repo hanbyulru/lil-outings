@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeAuth, hasAnthropicAuth, federationConfig } from '../src/classify/auth.js';
+import { makeAuth, hasAnthropicAuth, federationConfig, parseWifBlock } from '../src/classify/auth.js';
 
 const fed = { ANTHROPIC_FEDERATION_RULE_ID: 'fdrl_1', ANTHROPIC_ORGANIZATION_ID: 'org-1', ANTHROPIC_SERVICE_ACCOUNT_ID: 'svac_1', ANTHROPIC_WORKSPACE_ID: 'wrkspc_1', ACTIONS_ID_TOKEN_REQUEST_URL: 'https://gh.example/token?x=1', ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'gh-request-token' };
 const fakeFetch = (calls, { expires = 600, fail } = {}) => async (url, init = {}) => {
@@ -57,4 +57,12 @@ test('auth: a failed exchange says why, without leaking tokens', async () => {
   const auth = makeAuth({ env: fed, fetchImpl: fakeFetch([], { fail: true }), onFallback: () => {} });
   await assert.rejects(auth(), (err) => /HTTP 400 \(match_subject_prefix\)/.test(err.message) && !/jwt|gh-request-token/.test(err.message));
   await assert.rejects(makeAuth({ env: {} })(), /No Claude API credentials/);
+});
+
+test('auth: the IDs can come as one block copied from the Console', () => {
+  const block = '"federation_rule_id": "fdrl_01ABC", "organization_id": "1b2c3d4e-0000-4111-8222-333344445555",\n  "service_account_id": "svac_01DEF",\n  "workspace_id": "wrkspc_01GHI"';
+  assert.deepEqual(parseWifBlock(block), { federation_rule_id: 'fdrl_01ABC', organization_id: '1b2c3d4e-0000-4111-8222-333344445555', service_account_id: 'svac_01DEF', workspace_id: 'wrkspc_01GHI' });
+  assert.deepEqual(federationConfig({ ANTHROPIC_WIF_CONFIG: `{${block}}` }), { rule: 'fdrl_01ABC', org: '1b2c3d4e-0000-4111-8222-333344445555', account: 'svac_01DEF', workspace: 'wrkspc_01GHI' });
+  assert.equal(federationConfig({ ANTHROPIC_WIF_CONFIG: block, ANTHROPIC_WORKSPACE_ID: 'wrkspc_other' }).workspace, 'wrkspc_other', 'separate variables win');
+  assert.equal(federationConfig({ ANTHROPIC_WIF_CONFIG: '"federation_rule_id": "fdrl_x"' }), null, 'the organization id is required');
 });

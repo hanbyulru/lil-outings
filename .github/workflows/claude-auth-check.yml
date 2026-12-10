@@ -27,4 +27,6 @@ jobs:
           ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID || secrets.ANTHROPIC_ORGANIZATION_ID }}
           ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID || secrets.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+          # Or all four IDs in one variable, as copied from the Claude Console (owner's ANTHROPICAPI variable).
+          ANTHROPIC_WIF_CONFIG: ${{ vars.ANTHROPICAPI || secrets.ANTHROPICAPI }}
         run: node scripts/check-claude-auth.js

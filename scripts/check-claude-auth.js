@@ -3,7 +3,8 @@
 import { federationConfig, makeAuth } from '../src/classify/auth.js';
 
 const f = federationConfig();
-const missing = ['ANTHROPIC_ORGANIZATION_ID', 'ANTHROPIC_FEDERATION_RULE_ID', 'ANTHROPIC_SERVICE_ACCOUNT_ID', 'ANTHROPIC_WORKSPACE_ID'].filter((k) => !process.env[k]);
+if (f) console.log(`IDs found: rule ${f.rule.slice(0, 9)}..., organization ${f.org.slice(0, 8)}..., service account ${f.account ? f.account.slice(0, 9) + '...' : 'none'}, workspace ${f.workspace ? f.workspace.slice(0, 11) + '...' : 'none'}`);
+const missing = f ? [] : ['ANTHROPIC_ORGANIZATION_ID', 'ANTHROPIC_FEDERATION_RULE_ID', 'ANTHROPIC_SERVICE_ACCOUNT_ID', 'ANTHROPIC_WORKSPACE_ID'].filter((k) => !process.env[k]);
 if (missing.length) console.log(`Repository variables not set: ${missing.join(', ')} (Settings > Secrets and variables > Actions: the Variables or Secrets tab of the repository, not an Environment; names must match exactly).`);
 if (!f) { console.log('Federation is not configured, nothing to check.'); process.exit(1); }
 
