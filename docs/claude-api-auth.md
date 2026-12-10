@@ -13,7 +13,7 @@ our workflow, and Anthropic gives it a short-lived token for each run. Nothing s
      - Workspace: the one the old key belonged to
      - Token lifetime: 3600 seconds is fine (each run uses a token for well under that; the pipeline renews it if needed)
    - The wizard shows four IDs: **organization ID**, **federation rule ID** (`fdrl_...`), **service account ID** (`svac_...`) and **workspace ID** (`wrkspc_...`). These are identifiers, not secrets.
-2. **GitHub** (github.com/hanbyulru/lil-outings): **Settings -> Secrets and variables -> Actions -> Variables tab -> New repository variable**, four times:
+2. **GitHub** (github.com/hanbyulru/lil-outings): **Settings -> Secrets and variables -> Actions -> Variables tab -> New repository variable**, four times (the Secrets tab works too; not an Environment's variables):
    - `ANTHROPIC_ORGANIZATION_ID`
    - `ANTHROPIC_FEDERATION_RULE_ID`
    - `ANTHROPIC_SERVICE_ACCOUNT_ID`
