@@ -1,0 +1,77 @@
+// Credentials for the Claude API (owner, Dec 2026: no more expiring keys).
+// 1. ANTHROPIC_API_KEY, when set, is used as before (x-api-key).
+// 2. Otherwise Workload Identity Federation: in GitHub Actions the workflow asks GitHub for a short-lived identity token
+//    (OIDC, audience https://api.anthropic.com) and exchanges it at /v1/oauth/token for a short-lived access token, sent
+//    as `authorization: Bearer`. Nothing secret is stored: the IDs below are plain repository variables.
+//    ANTHROPIC_FEDERATION_RULE_ID, ANTHROPIC_ORGANIZATION_ID, ANTHROPIC_SERVICE_ACCOUNT_ID, ANTHROPIC_WORKSPACE_ID
+//    (the names Anthropic's SDKs read). Outside Actions, ANTHROPIC_IDENTITY_TOKEN or ANTHROPIC_IDENTITY_TOKEN_FILE can
+//    supply the identity token instead.
+// Tokens are never logged.
+import { readFileSync } from 'node:fs';
+
+const AUDIENCE = 'https://api.anthropic.com';
+const TOKEN_URL = 'https://api.anthropic.com/v1/oauth/token';
+
+export function federationConfig(env = process.env) {
+  if (!env.ANTHROPIC_FEDERATION_RULE_ID || !env.ANTHROPIC_ORGANIZATION_ID) return null;
+  return { rule: env.ANTHROPIC_FEDERATION_RULE_ID, org: env.ANTHROPIC_ORGANIZATION_ID, account: env.ANTHROPIC_SERVICE_ACCOUNT_ID || '', workspace: env.ANTHROPIC_WORKSPACE_ID || '' };
+}
+/** Is there any way to reach the Claude API? (Without it, tagging uses the keyword rules.) */
+export const hasAnthropicAuth = (env = process.env, apiKey) => !!(apiKey || env.ANTHROPIC_API_KEY || federationConfig(env));
+
+/** A fresh identity token: from GitHub Actions' OIDC endpoint, or one given in the environment. Each exchange needs a new one. */
+async function identityToken(env, fetchImpl) {
+  if (env.ACTIONS_ID_TOKEN_REQUEST_URL && env.ACTIONS_ID_TOKEN_REQUEST_TOKEN) {
+    const u = `${env.ACTIONS_ID_TOKEN_REQUEST_URL}${env.ACTIONS_ID_TOKEN_REQUEST_URL.includes('?') ? '&' : '?'}audience=${encodeURIComponent(AUDIENCE)}`;
+    const res = await fetchImpl(u, { headers: { authorization: `Bearer ${env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}` } });
+    if (!res.ok) throw new Error(`GitHub identity token request failed: HTTP ${res.status} (does the job have "permissions: id-token: write"?)`);
+    const j = await res.json();
+    if (!j.value) throw new Error('GitHub identity token response had no value');
+    return j.value;
+  }
+  if (env.ANTHROPIC_IDENTITY_TOKEN) return env.ANTHROPIC_IDENTITY_TOKEN.trim();
+  if (env.ANTHROPIC_IDENTITY_TOKEN_FILE) return readFileSync(env.ANTHROPIC_IDENTITY_TOKEN_FILE, 'utf8').trim();
+  throw new Error('Workload Identity Federation is configured but there is no identity token (not in GitHub Actions, and no ANTHROPIC_IDENTITY_TOKEN[_FILE])');
+}
+
+/**
+ * Headers that authenticate a request to the Claude API. Federation tokens are shared by concurrent callers and renewed a
+ * minute before they expire.
+ */
+export function makeAuth({ env = process.env, fetchImpl = fetch, now = () => Date.now() } = {}) {
+  let cached = null, pending = null;
+  async function exchange(f) {
+    const res = await fetchImpl(TOKEN_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        assertion: await identityToken(env, fetchImpl),
+        federation_rule_id: f.rule,
+        organization_id: f.org,
+        ...(f.account ? { service_account_id: f.account } : {}),
+        ...(f.workspace ? { workspace_id: f.workspace } : {})
+      })
+    });
+    if (!res.ok) {
+      let why = ''; try { const j = await res.json(); why = j?.error?.message || j?.error_description || j?.error || ''; } catch { /* no body */ }
+      throw new Error(`Anthropic token exchange failed: HTTP ${res.status}${why ? ` (${String(why).slice(0, 160)})` : ''}`);
+    }
+    const j = await res.json();
+    if (!j.access_token) throw new Error('Anthropic token exchange returned no access_token');
+    cached = { token: j.access_token, until: now() + Math.max(60, Number(j.expires_in) || 300) * 1000 };
+    return cached.token;
+  }
+  return async function headers(apiKey) {
+    const key = apiKey || env.ANTHROPIC_API_KEY;
+    if (key) return { 'x-api-key': key };
+    const f = federationConfig(env);
+    if (!f) throw new Error('No Claude API credentials: set ANTHROPIC_API_KEY, or the ANTHROPIC_FEDERATION_RULE_ID / ANTHROPIC_ORGANIZATION_ID variables');
+    if (cached && cached.until - now() > 60000) return { authorization: `Bearer ${cached.token}` };
+    pending ||= exchange(f).finally(() => { pending = null; });
+    return { authorization: `Bearer ${await pending}` };
+  };
+}
+
+const defaultAuth = makeAuth();
+export const anthropicAuthHeaders = (apiKey) => defaultAuth(apiKey);

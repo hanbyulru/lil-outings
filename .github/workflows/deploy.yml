@@ -1,6 +1,6 @@
 # Daily refresh + deploy to GitHub Pages.
 # One-time setup: repo Settings > Pages > Source: "GitHub Actions".
-# Optional: add an ANTHROPIC_API_KEY repository secret to turn on Claude tagging (rules-only without it).
+# Claude tagging: Workload Identity Federation variables (docs/claude-api-auth.md) or an ANTHROPIC_API_KEY secret; rules-only without either.
 name: Refresh and deploy
 
 on:
@@ -65,6 +65,14 @@ jobs:
       - name: Refresh listings
         timeout-minutes: 20
         env:
+          # Claude tagging: Workload Identity Federation (no stored secret; owner, Dec 2026). These four IDs are
+          # repository variables (Settings > Secrets and variables > Actions > Variables), not secrets. The job's
+          # "id-token: write" permission lets the pipeline ask GitHub for the identity token. An ANTHROPIC_API_KEY
+          # secret, while it still exists, takes precedence; delete it once federation works.
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: npm run refresh
 

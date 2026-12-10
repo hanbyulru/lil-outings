@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname } from 'node:path';
 import { classifyBatchLLM } from './llm.js';
+import { hasAnthropicAuth } from './auth.js';
 import { classifyRules } from './rules.js';
 
 const hashOf = (e) => createHash('sha1').update(JSON.stringify([e.title, e.description, e.venue_name, e.raw_categories, e.raw_audience, e.price_text])).digest('hex');
@@ -15,7 +16,7 @@ export async function classifyAll(events, { cachePath = 'data/cache/classify.jso
   if (existsSync(cachePath)) { try { cache = JSON.parse(readFileSync(cachePath, 'utf8')); } catch { cache = {}; } }
   const results = new Map();
   const todo = [];
-  const haveKey = useLLM && (llmOptions.apiKey || process.env.ANTHROPIC_API_KEY);
+  const haveKey = useLLM && hasAnthropicAuth(process.env, llmOptions.apiKey); // an API key or Workload Identity Federation
   for (const e of events) {
     const h = hashOf(e);
     // Rules results are a fallback: with a key, give Claude another try instead of keeping them forever.

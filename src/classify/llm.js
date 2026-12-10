@@ -1,4 +1,5 @@
 import { VOCAB, normalizeTags } from './validate.js';
+import { anthropicAuthHeaders } from './auth.js';
 
 export const DEFAULT_MODEL = process.env.LLM_MODEL || 'claude-haiku-5-5';
 
@@ -56,8 +57,9 @@ function extractJsonArray(text) {
 }
 
 /** Classify a batch via the Anthropic Messages API. Returns Map(id -> normalized tags). Throws on transport/format errors. */
-export async function classifyBatchLLM(events, { apiKey = process.env.ANTHROPIC_API_KEY, model = DEFAULT_MODEL, fetchImpl = fetch, maxTokens = 16000, timeoutMs = 120000 } = {}) {
-  if (!apiKey) throw new Error('ANTHROPIC_API_KEY not set');
+export async function classifyBatchLLM(events, { apiKey = process.env.ANTHROPIC_API_KEY, model = DEFAULT_MODEL, fetchImpl = fetch, maxTokens = 16000, timeoutMs = 120000, auth = anthropicAuthHeaders } = {}) {
+  // An API key, or a short-lived token from Workload Identity Federation (src/classify/auth.js). Throws without either.
+  const authHeaders = await auth(apiKey);
   const items = events.map((e) => ({
     id: e.id,
     title: e.title,
@@ -69,7 +71,7 @@ export async function classifyBatchLLM(events, { apiKey = process.env.ANTHROPIC_
   }));
   const res = await fetchImpl('https://api.anthropic.com/v1/messages', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+    headers: { 'content-type': 'application/json', ...authHeaders, 'anthropic-version': '2023-06-01' },
     // Classification is simple: low effort keeps thinking short, and max_tokens leaves room for the JSON after it.
     body: JSON.stringify({ model, max_tokens: maxTokens, output_config: { effort: 'low', format: { type: 'json_schema', schema: RESULT_SCHEMA } }, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: JSON.stringify(items) }] }),
     signal: AbortSignal.timeout(timeoutMs)
