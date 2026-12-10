@@ -32,6 +32,11 @@ export function federationConfig(env = process.env) {
 /** Is there any way to reach the Claude API? (Without it, tagging uses the keyword rules.) */
 export const hasAnthropicAuth = (env = process.env, apiKey) => !!(apiKey || env.ANTHROPIC_API_KEY || federationConfig(env));
 
+/** The identity token's public claims (who GitHub says is asking), for troubleshooting; never the token itself. */
+export function tokenClaims(jwt) {
+  try { const c = JSON.parse(Buffer.from(String(jwt).split('.')[1], 'base64url').toString('utf8')); return { sub: c.sub, aud: c.aud, iss: c.iss, repository: c.repository, repository_owner: c.repository_owner, ref: c.ref, event_name: c.event_name }; } catch { return null; }
+}
+export async function fetchIdentityToken(env = process.env, fetchImpl = fetch) { return identityToken(env, fetchImpl); }
 /** A fresh identity token: from GitHub Actions' OIDC endpoint, or one given in the environment. Each exchange needs a new one. */
 async function identityToken(env, fetchImpl) {
   if (env.ACTIONS_ID_TOKEN_REQUEST_URL && env.ACTIONS_ID_TOKEN_REQUEST_TOKEN) {

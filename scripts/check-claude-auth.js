@@ -1,6 +1,6 @@
 // Run by .github/workflows/claude-auth-check.yml: one Workload Identity Federation exchange, then one tiny API call
 // (list models) to prove the token works. Prints what's missing or why it failed; never prints a token.
-import { federationConfig, makeAuth } from '../src/classify/auth.js';
+import { federationConfig, makeAuth, fetchIdentityToken, tokenClaims } from '../src/classify/auth.js';
 
 const f = federationConfig();
 if (f) console.log(`IDs found: rule ${f.rule.slice(0, 9)}..., organization ${f.org.slice(0, 8)}..., service account ${f.account ? f.account.slice(0, 9) + '...' : 'none'}, workspace ${f.workspace ? f.workspace.slice(0, 11) + '...' : 'none'}`);
@@ -19,6 +19,11 @@ try {
   process.exit(res.ok ? 0 : 1);
 } catch (err) {
   console.log(`Token exchange failed: ${(failure || err).message}`);
+  // Show what GitHub vouched for, to compare with the rule in the Claude Console (Workload identity > the rule).
+  try {
+    const c = tokenClaims(await fetchIdentityToken());
+    if (c) console.log(`GitHub says this run is: subject "${c.sub}", audience "${c.aud}", repository "${c.repository}", owner "${c.repository_owner}", issuer "${c.iss}".`);
+  } catch { /* not in Actions */ }
   console.log('Common causes: the rule\'s repository/branch doesn\'t match "repo:hanbyulru/lil-outings:ref:refs/heads/main", the audience isn\'t https://api.anthropic.com, or an ID is mistyped.');
   process.exit(1);
 }
