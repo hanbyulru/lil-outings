@@ -18,7 +18,7 @@ our workflow, and Anthropic gives it a short-lived token for each run. Nothing s
    - `ANTHROPIC_FEDERATION_RULE_ID`
    - `ANTHROPIC_SERVICE_ACCOUNT_ID`
    - `ANTHROPIC_WORKSPACE_ID`
-3. **Test it:** in the Console wizard click **Listen again**, then run the workflow (Actions -> Refresh and deploy -> Run workflow). With the variables set, the pipeline tries federation first even while the old `ANTHROPIC_API_KEY` secret still exists, so the wizard should see the exchange within a few minutes. If it fails, the log says why ("Workload Identity Federation failed, using ANTHROPIC_API_KEY...") and the run carries on with the key.
+3. **Test it:** in the Console wizard click **Listen again**, then run **Actions -> Check Claude sign-in -> Run workflow** (about a minute; it does only the exchange, and prints what's missing or why it failed). The wizard's own sample workflow isn't needed. The full refresh (Refresh and deploy) works too. With the variables set, the pipeline tries federation first even while the old `ANTHROPIC_API_KEY` secret still exists, so the wizard should see the exchange within a few minutes. If it fails, the log says why ("Workload Identity Federation failed, using ANTHROPIC_API_KEY...") and the run carries on with the key.
 4. **Clean up:** once the wizard shows a successful exchange, delete the `ANTHROPIC_API_KEY` secret in GitHub and the old API key in the Console.
 
 ## How it works (src/classify/auth.js)

@@ -1,0 +1,30 @@
+# Check Claude sign-in (Workload Identity Federation): run from Actions -> "Check Claude sign-in" -> Run workflow.
+# It does only the token exchange the daily refresh does (src/classify/auth.js), so the Claude Console's setup wizard
+# ("Run this from your workload") sees it within a minute. No tokens are printed. Setup: docs/claude-api-auth.md.
+name: Check Claude sign-in
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/claude-auth-check.yml', 'scripts/check-claude-auth.js', 'src/classify/auth.js']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exchange GitHub's identity token for a Claude API token
+        env:
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+        run: node scripts/check-claude-auth.js
