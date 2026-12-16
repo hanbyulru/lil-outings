@@ -2,7 +2,7 @@
 // The browser does all filtering (web/query.js), so the site is just web/ plus the published JSON.
 // Admin dashboard data (run log, configured sources, the review queue) goes to admin/data/, which Cloudflare Access
 // keeps behind a login (docs/admin-login.md); it is not linked from the site and robots.txt keeps crawlers out.
-import { cpSync, mkdirSync, rmSync, existsSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, existsSync, writeFileSync, readFileSync } from 'node:fs';
 
 const OUT = '_site';
 const DATA = process.env.DATA_DIR || 'data/public';
@@ -20,6 +20,11 @@ mkdirSync(`${OUT}/admin/data`, { recursive: true });
 for (const [f, empty] of [['runs.json', '[]'], ['sources.json', '{}'], ['review.json', '[]'], ['curated.json', '[]'], ['classes.json', '[]'], ['class_providers.json', '[]'], ['camps.json', '{"seasons":[],"camps":[],"candidates":[],"lead_pages":[]}'], ['place_leads.json', '{"leads":[],"pages":[]}']]) {
   if (existsSync(`${DATA}/${f}`)) cpSync(`${DATA}/${f}`, `${OUT}/admin/data/${f}`); else writeFileSync(`${OUT}/admin/data/${f}`, empty);
 }
+// Cache-bust the admin page's script and stylesheet: a browser holding an old admin.js next to a new index.html
+// shows a new tab's link but falls back to Sources (Camps, Dec 2026).
+const V = Date.now().toString(36);
+const adminHtml = `${OUT}/admin/index.html`;
+writeFileSync(adminHtml, readFileSync(adminHtml, 'utf8').replace('href="admin.css"', `href="admin.css?v=${V}"`).replace('src="admin.js"', `src="admin.js?v=${V}"`));
 writeFileSync(`${OUT}/robots.txt`, 'User-agent: *\nDisallow: /admin/\n');
 writeFileSync(`${OUT}/.nojekyll`, ''); // serve files as-is (no Jekyll processing)
 console.log(`${OUT}/ ready`);
