@@ -1,0 +1,116 @@
+// Camps for school breaks (owner, Dec 2026): the admin dashboard's Camps tab. Built each run from
+//   1. the Parks & Rec registration sources (classes whose kind or name says camp; src/adapters/activenet.js, capturepoint.js),
+//   2. hand-entered camps in config/camps.json (businesses, museums, other rec districts), whose pages are checked
+//      every run like curated events: did it load, did it change, does it still mention the season,
+//   3. places we list (or set aside as class providers) whose description mentions camps but have no camp entry yet:
+//      "check their site" leads for the owner.
+// Seasons (school breaks) are in config/camps.json; the same tab works for spring and summer with new seasons and entries.
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { politeFetch } from './lib/http.js';
+import { htmlToText } from './lib/html.js';
+import { textFingerprint, mergeCheck } from './curated.js';
+
+const CAMP_NAME = /\bcamps?\b|no[- ]school day|school'?s? out/i;
+const day = (d) => Date.parse(`${d}T12:00:00Z`);
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
+
+/** Is a registration class a camp? Its kind (activenet's kindOf) or its name says so. */
+export const isCamp = (c) => c.kind === 'camp' || CAMP_NAME.test(`${c.name} ${c.full_name || ''}`);
+
+/** The Monday of each week a set of date ranges touches (weekend-only days count toward that week's Monday). */
+export function weeksOf(sessions) {
+  const out = new Set();
+  for (const s of sessions) {
+    if (!s.start) continue;
+    for (let t = day(s.start), end = day(s.end || s.start); t <= end; t += 864e5) {
+      const d = new Date(t), back = (d.getUTCDay() + 6) % 7; // days since Monday
+      out.add(iso(t - back * 864e5));
+    }
+  }
+  return [...out].sort();
+}
+
+/** The season whose window overlaps these sessions (first match), or null. */
+export function seasonFor(sessions, seasons) {
+  for (const se of seasons) if (sessions.some((s) => s.start && s.start <= se.end && (s.end || s.start) >= se.start)) return se.id;
+  return null;
+}
+
+/** One registration class -> a camp row. */
+export function campFromClass(c, seasons) {
+  const sessions = c.start_date ? [{ start: c.start_date, end: c.end_date || c.start_date }] : [];
+  return {
+    id: `class:${c.id}`, origin: 'registration', season: seasonFor(sessions, seasons), provider: c.provider || c.source?.name || '',
+    source: c.source?.id || null, name: c.name, url: c.url || null, register_url: c.register_url || null, kind: c.kind,
+    sessions, weeks: weeksOf(sessions), days: c.days || [], hours: c.time_text || '', ages_text: c.ages_text || '', age_min: c.age_min ?? null, age_max: c.age_max ?? null,
+    price_text: c.free ? 'Free' : c.price != null ? `$${c.price}` : c.fee_text || '', price: c.free ? 0 : c.price ?? null,
+    openings: c.unlimited ? null : c.openings ?? null, unlimited: !!c.unlimited, capacity: c.capacity ?? null,
+    venue: c.venue || '', districts: c.district ? [c.district] : [], notes: '', page: null
+  };
+}
+
+/** One hand-entered camp -> a camp row (its page check is added by buildCamps). */
+export function campFromEntry(e, seasons, placeDistrict = () => null) {
+  const sessions = (e.sessions || []).filter((s) => s.start);
+  const districts = e.districts?.length ? e.districts : [placeDistrict(e.place)].filter(Boolean);
+  return {
+    id: `camp:${e.id}`, origin: 'curated', season: e.season || seasonFor(sessions, seasons), provider: e.provider, source: null,
+    name: e.name, url: e.url || null, register_url: e.register_url || null, kind: e.kind || 'camp', place: e.place || null,
+    sessions, weeks: weeksOf(sessions), days: [], hours: e.hours || '', ages_text: e.ages_text || '', age_min: e.age_min ?? null, age_max: e.age_max ?? null,
+    price_text: e.price_text || '', price: null, openings: null, unlimited: false, capacity: null,
+    venue: e.venue || '', districts, notes: e.notes || '', page: null
+  };
+}
+
+/** Places whose description mentions camps, minus those with a camp entry (by place id or website) or ruled out. */
+export function campCandidates(places, entries, ignore = []) {
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
+  const covered = new Set(entries.map((e) => e.place).filter(Boolean));
+  const hosts = new Set(entries.map((e) => host(e.url)).filter(Boolean));
+  const seen = new Set();
+  return places.filter((p) => !p.closed && !ignore.includes(p.id) && /\bcamps?\b/i.test(`${p.note || ''} ${p.hours_text || ''}`)
+    && !covered.has(p.id) && !(p.url && hosts.has(host(p.url))) && !seen.has(p.id) && seen.add(p.id))
+    .map((p) => ({ id: p.id, name: p.name, url: p.url || null, address: p.address || '', note: p.note || '', class_provider: !!p.class_provider, district: p.district || null, explore: p.explore || [] }));
+}
+
+export async function buildCamps({ configPath = 'config/camps.json', classes = [], places = [], placeDistrict = () => null, statePath, http, offline = false, log = () => {} }) {
+  if (!existsSync(configPath)) return { seasons: [], camps: [], candidates: [], lead_pages: [] };
+  const cfg = JSON.parse(readFileSync(configPath, 'utf8'));
+  const seasons = cfg.seasons || [], entries = cfg.camps || [];
+  let state = {};
+  try { if (statePath && existsSync(statePath)) state = JSON.parse(readFileSync(statePath, 'utf8')); } catch { state = {}; }
+  const nowIso = new Date().toISOString();
+  const mentions = {};
+  for (const url of [...new Set(entries.map((e) => e.url).filter(Boolean))]) {
+    if (offline) continue; // the demo never fetches
+    let check, text = '';
+    try {
+      const html = await politeFetch(url, { ...http, ttlMs: Math.min(http.ttlMs ?? 0, 60 * 60 * 1000) });
+      text = htmlToText(html).toLowerCase();
+      check = { ok: true, status: 'ok', ...textFingerprint(html) };
+    } catch (err) {
+      const code = Number(String(err.message).match(/HTTP (\d{3})/)?.[1]) || null;
+      check = { ok: false, status: code === 403 || code === 401 ? 'blocked' : code === 404 || code === 410 ? 'gone' : 'failed', http: code, error: String(err.message || err).slice(0, 200) };
+    }
+    state[url] = mergeCheck(state[url], check, nowIso);
+    mentions[url] = text;
+  }
+  if (!offline && statePath) { mkdirSync(dirname(statePath), { recursive: true }); writeFileSync(statePath, JSON.stringify(state)); }
+
+  const curated = entries.map((e) => {
+    const row = campFromEntry(e, seasons, placeDistrict);
+    const se = seasons.find((s) => s.id === row.season);
+    const p = !e.url ? null : offline ? { status: 'not_checked', ok: null } : state[e.url];
+    const words = se?.keywords || [];
+    row.page = p ? { status: p.status, ok: p.ok, http: p.http || null, checked_at: p.checked_at || null, changed_at: p.changed_at || null, changed_now: !!p.changed_now,
+      mentions_season: p.ok && words.length ? words.some((w) => (mentions[e.url] || '').includes(w.toLowerCase())) : null } : null;
+    return row;
+  });
+  const fromClasses = classes.filter(isCamp).map((c) => campFromClass(c, seasons));
+  const camps = [...fromClasses, ...curated];
+  const candidates = campCandidates(places, entries, cfg.ignore_places || []);
+  const bad = curated.filter((c) => c.page && c.page.ok === false).length;
+  log(`  camps: ${fromClasses.length} from registration, ${curated.length} hand-entered (${bad} page${bad === 1 ? '' : 's'} unreachable), ${candidates.length} places to check`);
+  return { seasons, camps, candidates, lead_pages: cfg.lead_pages || [] };
+}

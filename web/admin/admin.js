@@ -28,13 +28,13 @@ let D; // all data
 
 async function load() {
   const get = (p, fallback) => fetch(p, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : fallback)).catch(() => fallback);
-  const [events, meta, geo, places, runs, sources, review, curated, classes, leads] = await Promise.all([
+  const [events, meta, geo, places, runs, sources, review, curated, classes, leads, camps] = await Promise.all([
     get('../data/events.json', []), get('../data/meta.json', {}), get('../data/geo.json', { regions: [], districts: [] }), get('../data/places.json', []),
-    get('data/runs.json', []), get('data/sources.json', {}), get('data/review.json', []), get('data/curated.json', []), get('data/classes.json', []), get('data/place_leads.json', { leads: [], pages: [] })
+    get('data/runs.json', []), get('data/sources.json', {}), get('data/review.json', []), get('data/curated.json', []), get('data/classes.json', []), get('data/place_leads.json', { leads: [], pages: [] }), get('data/camps.json', { seasons: [], camps: [], candidates: [], lead_pages: [] })
   ]);
   const regionOf = {};
   for (const r of geo.regions) for (const d of r.districts) regionOf[d] ??= r.id;
-  return { events, meta, geo, places, runs, sources, review, curated, classes, leads, regionOf, district: Object.fromEntries(geo.districts.map((d) => [d.id, d])), region: Object.fromEntries(geo.regions.map((r) => [r.id, r])) };
+  return { events, meta, geo, places, runs, sources, review, curated, classes, leads, camps, regionOf, district: Object.fromEntries(geo.districts.map((d) => [d.id, d])), region: Object.fromEntries(geo.regions.map((r) => [r.id, r])) };
 }
 
 // ---------- source health ----------
@@ -495,9 +495,145 @@ function wireClasses() {
   });
 }
 
+// ---------- camps (school-break camps; owner, Dec 2026) ----------
+// Read from admin/data/camps.json (src/camps.js): Parks & Rec registration camps, hand-entered camps (config/camps.json,
+// page checked every run) and places whose description mentions camps. Seasons are school breaks, set in config/camps.json.
+const K = { season: null, q: '', week: '', age: '', region: '', district: '', origin: '', kind: '', shown: 100 };
+const fmtDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const sessionText = (c) => (c.sessions.length ? c.sessions.map((s) => (s.end && s.end !== s.start ? `${fmtDay(s.start)} – ${fmtDay(s.end)}` : fmtDay(s.start))).join(', ') : 'Dates not confirmed');
+function defaultSeason() {
+  const t = portlandToday(), s = D.camps.seasons || [];
+  return (s.find((x) => x.end >= t) || s[s.length - 1])?.id || '';
+}
+function campsFiltered() {
+  const q = K.q.trim().toLowerCase();
+  return (D.camps.camps || []).filter((c) => (!K.season || c.season === K.season)
+    && (!K.week || c.weeks.includes(K.week) || (!c.weeks.length && K.week === '_none'))
+    && (!K.age || bandsOfClass(c).includes(K.age))
+    && (!K.region || c.districts.some((d) => D.regionOf[d] === K.region)) && (!K.district || c.districts.includes(K.district))
+    && (!K.origin || c.origin === K.origin) && (!K.kind || c.kind === K.kind)
+    && (!q || `${c.name} ${c.provider} ${c.venue} ${c.notes}`.toLowerCase().includes(q)));
+}
+function seasonWeeks(se) {
+  if (!se) return [];
+  return weeksOfRange(se.start, se.end);
+}
+function weeksOfRange(a, b) {
+  const out = [];
+  let t = new Date(`${a}T12:00:00Z`); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7));
+  for (; t.toISOString().slice(0, 10) <= b; t.setUTCDate(t.getUTCDate() + 7)) out.push(t.toISOString().slice(0, 10));
+  return out;
+}
+function pageChip(c) {
+  if (c.origin === 'registration') return c.unlimited ? '<span class="chip ok">Open</span>' : c.openings != null ? `<span class="chip ${c.openings > 3 ? 'ok' : 'warn'}">${n(c.openings)} spot${c.openings === 1 ? '' : 's'} left</span>` : '<span class="chip off">Spots on page</span>';
+  const p = c.page;
+  if (!p) return '<span class="chip off">No link</span>';
+  if (p.status === 'not_checked') return '<span class="chip off">Not checked (demo)</span>';
+  if (!p.ok) return `<span class="chip bad">${p.status === 'blocked' ? 'Blocks bots' : p.status === 'gone' ? 'Page gone' : "Didn't load"}</span>`;
+  return `<span class="chip ok">Page OK</span>${p.mentions_season === false ? ' <span class="chip warn" title="The page text no longer mentions this break">No season mention</span>' : ''}${p.changed_now ? ' <span class="chip warn">Page changed: review</span>' : ''}`;
+}
+function renderCampsShell() {
+  if (K.season == null) K.season = defaultSeason();
+  const seasons = D.camps.seasons || [];
+  const se = seasons.find((s) => s.id === K.season);
+  const weeks = seasonWeeks(se).map((w) => [w, `Week of ${fmtDay(w)}`]);
+  const kinds = [...new Set((D.camps.camps || []).map((c) => c.kind))].map((k) => [k, KIND_LABEL[k] || ({ nature: 'Nature & outdoors' })[k] || k]);
+  const districts = K.region ? (D.region[K.region]?.districts || []).map((d) => [d, D.district[d]?.name || d]) : D.geo.districts.map((d) => [d.id, d.name]).sort((a, b) => a[1].localeCompare(b[1]));
+  $('#tab-camps').innerHTML = `<h1>Camps</h1><p class="lede">Day camps for school breaks: Parks &amp; Rec registration camps with open spots (refreshed every run), hand-entered camps from businesses and museums (<code>config/camps.json</code>, each page checked every run), and places we list that mention camps but have no entry yet.</p>
+  <form class="filters" onsubmit="return false">
+    <label>Break<select id="k-season"><option value="">All dates</option>${seasons.map((s) => `<option value="${esc(s.id)}" ${s.id === K.season ? 'selected' : ''}>${esc(s.name)} (${esc(fmtDay(s.start))} – ${esc(fmtDay(s.end))})</option>`).join('')}</select></label>
+    <label class="search">Search<input id="k-q" type="search" placeholder="Camp, provider, venue…" value="${esc(K.q)}"></label>
+    ${weeks.length ? `<label>Week<select id="k-week">${options([...weeks, ['_none', 'Dates not confirmed']], K.week, 'Any week')}</select></label>` : ''}
+    <label>Age<select id="k-age">${options(AGE_BANDS.map(([k, l]) => [k, l]), K.age, 'All ages')}</select></label>
+    <label>Kind<select id="k-kind">${options(kinds, K.kind, 'All kinds')}</select></label>
+    <label>Region<select id="k-region">${options(D.geo.regions.map((r) => [r.id, r.name]), K.region, 'All regions')}</select></label>
+    <label>District<select id="k-district">${options(districts, K.district, 'All districts')}</select></label>
+    <label>Found by<select id="k-origin">${options([['registration', 'Parks & Rec registration'], ['curated', 'Hand-entered']], K.origin, 'Either')}</select></label>
+  </form>
+  ${se?.notes ? `<p class="note">${esc(se.notes)}</p>` : ''}
+  <div class="actions"><button type="button" id="k-reset">Clear filters</button><button type="button" id="k-csv">Download CSV</button><span class="note" id="k-count"></span></div>
+  <div id="k-body"></div>`;
+}
+function renderCampsBody() {
+  const list = campsFiltered();
+  $('#k-count').textContent = `${list.length.toLocaleString('en-US')} camps match`;
+  const se = (D.camps.seasons || []).find((s) => s.id === K.season);
+  const weeks = seasonWeeks(se);
+  const providers = new Set(list.map((c) => c.provider));
+  const spots = list.reduce((a, c) => a + (c.openings || 0), 0);
+  const unconfirmed = list.filter((c) => !c.sessions.length).length;
+  // region/district x week
+  const cols = weeks.length ? weeks.map((w) => [w, `Week of ${fmtDay(w)}`]) : [['_any', 'Camps']];
+  const cnt = {}, rowTot = {};
+  for (const c of list) for (const d of (c.districts.length ? c.districts : ['_unplaced'])) {
+    rowTot[d] = (rowTot[d] || 0) + 1;
+    for (const w of (weeks.length ? c.weeks : ['_any'])) (cnt[d] ||= {})[w] = (cnt[d][w] || 0) + 1;
+  }
+  const max = Math.max(1, ...Object.values(cnt).flatMap((r) => Object.values(r)));
+  const shade = (v) => (v ? `background:color-mix(in srgb,#2E9E6B ${Math.round(8 + (v / max) * 52)}%,#fff)${v / max > 0.55 ? ';color:#fff' : ''}` : '');
+  const rows = D.geo.regions.filter((r) => !K.region || r.id === K.region).map((r) => {
+    const ds = r.districts.filter((d) => !K.district || d === K.district);
+    const rt = ds.reduce((a, d) => a + (rowTot[d] || 0), 0);
+    return `<tr class="region"><td>${esc(r.name)}</td>${cols.map(([w]) => `<td>${ds.reduce((a, d) => a + (cnt[d]?.[w] || 0), 0) || '·'}</td>`).join('')}<td class="tot">${rt}</td></tr>`
+      + ds.map((d) => `<tr><td>${esc(D.district[d]?.name || d)}</td>${cols.map(([w]) => { const k = cnt[d]?.[w] || 0; return `<td class="cell ${k ? '' : 'zero'}" style="${shade(k)}">${k}</td>`; }).join('')}<td class="tot">${rowTot[d] || 0}</td></tr>`).join('');
+  }).join('') + (rowTot._unplaced ? `<tr><td>Several sites or not placed</td>${cols.map(([w]) => `<td>${cnt._unplaced?.[w] || 0}</td>`).join('')}<td class="tot">${rowTot._unplaced}</td></tr>` : '');
+  const sorted = list.slice().sort((a, b) => String(a.sessions[0]?.start || '9').localeCompare(String(b.sessions[0]?.start || '9')) || a.provider.localeCompare(b.provider) || a.name.localeCompare(b.name));
+  const table = sorted.slice(0, K.shown).map((c) => `<tr>
+    <td>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}<span class="sub">${esc(c.provider)}${c.origin === 'curated' ? ' · hand-entered' : ''}</span>${c.notes ? `<span class="sub">${esc(c.notes)}</span>` : ''}</td>
+    <td>${esc(c.ages_text || '—')}</td>
+    <td class="num">${esc(sessionText(c))}${c.days?.length ? `<span class="sub">${esc(c.days.join(', '))}</span>` : ''}</td>
+    <td>${esc(c.hours || '—')}</td>
+    <td>${esc(c.venue || '—')}<span class="sub">${esc(c.districts.map((d) => D.district[d]?.name || d).join(', '))}</span></td>
+    <td>${esc(c.price_text || 'See details')}</td>
+    <td>${pageChip(c)}</td></tr>`).join('');
+  const cands = D.camps.candidates || [];
+  const leadPages = D.camps.lead_pages || [];
+  $('#k-body').innerHTML = `
+  <div class="tiles">
+    <div class="tile"><b>${n(list.length)}</b><small>camps</small></div>
+    <div class="tile"><b>${n(providers.size)}</b><small>providers</small></div>
+    ${weeks.map((w) => `<div class="tile"><b>${n(list.filter((c) => c.weeks.includes(w)).length)}</b><small>week of ${esc(fmtDay(w))}</small></div>`).join('')}
+    <div class="tile"><b>${n(spots)}</b><small>open spots listed (registration)</small></div>
+    ${unconfirmed ? `<div class="tile warn"><b>${n(unconfirmed)}</b><small>dates not confirmed</small></div>` : ''}
+  </div>
+  <h2>Camps <small class="note">${list.length > K.shown ? `first ${K.shown} of ${n(list.length)}` : n(list.length)}, by first date</small></h2>
+  <div class="tablewrap"><table><thead><tr><th>Camp</th><th>Ages</th><th>Dates</th><th>Hours</th><th>Where</th><th>Cost</th><th>Status</th></tr></thead><tbody>${table || '<tr><td colspan="7" class="note">No camps match these filters.</td></tr>'}</tbody></table></div>
+  ${list.length > K.shown ? '<div class="actions"><button type="button" id="k-more">Show 100 more</button></div>' : ''}
+  <h2>Coverage by area</h2>
+  <div class="card"><h3>Camps per district and week <small>placed by venue; a camp at several sites counts in each</small></h3>
+    <div class="tablewrap" style="border:0"><table class="matrix"><thead><tr><th>Area</th>${cols.map(([, l]) => `<th>${esc(l)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <h2>Places that mention camps <small class="note">${n(cands.length)} with no camp entry yet: check their sites and add what you find to config/camps.json</small></h2>
+  <div class="tablewrap"><table><thead><tr><th>Place</th><th>What we say about it</th><th>Area</th></tr></thead><tbody>${cands.map((p) => `<tr><td>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>` : esc(p.name)}${p.class_provider ? '<span class="sub">class provider (hidden from Places)</span>' : ''}</td><td>${esc(p.note)}</td><td>${esc(D.district[p.district]?.name || '—')}</td></tr>`).join('') || '<tr><td colspan="3" class="note">None.</td></tr>'}</tbody></table></div>
+  ${leadPages.length ? `<h2>Where to look for more</h2><div class="card"><ul>${leadPages.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a></li>`).join('')}</ul><p class="note">Parent-site roundups and camp directories. Add a camp from them only after checking the provider's own page.</p></div>` : ''}`;
+}
+function campsCsv(list) {
+  const cols = ['name', 'provider', 'found_by', 'kind', 'ages', 'age_min', 'age_max', 'dates', 'weeks', 'hours', 'venue', 'districts', 'cost', 'open_spots', 'page_status', 'url', 'notes'];
+  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = list.map((c) => [c.name, c.provider, c.origin === 'registration' ? 'Parks & Rec registration' : 'hand-entered', c.kind, c.ages_text, c.age_min, c.age_max, sessionText(c), c.weeks.join(' '), c.hours, c.venue, c.districts.map((d) => D.district[d]?.name || d).join('; '), c.price_text, c.unlimited ? 'unlimited' : c.openings, c.page?.status || '', c.url, c.notes].map(q).join(','));
+  const blob = new Blob([[cols.join(','), ...lines].join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lil-outings-camps-${portlandToday()}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function wireCamps() {
+  const panel = $('#tab-camps');
+  panel.addEventListener('input', (ev) => {
+    const id = ev.target.id; if (!id?.startsWith('k-')) return;
+    const k = id.slice(2); K[k] = ev.target.value; K.shown = 100;
+    if (k === 'season') { K.week = ''; renderCampsShell(); }
+    if (k === 'region') { K.district = ''; renderCampsShell(); }
+    renderCampsBody();
+  });
+  panel.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'k-more') { K.shown += 100; renderCampsBody(); }
+    else if (b.id === 'k-reset') { Object.assign(K, { season: defaultSeason(), q: '', week: '', age: '', region: '', district: '', origin: '', kind: '', shown: 100 }); renderCampsShell(); renderCampsBody(); }
+    else if (b.id === 'k-csv') campsCsv(campsFiltered());
+  });
+}
+
 // ---------- tabs ----------
 function show() {
-  const tab = ['sources', 'activity', 'events', 'classes'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'sources';
+  const tab = ['sources', 'activity', 'events', 'classes', 'camps'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'sources';
   for (const p of document.querySelectorAll('[data-panel]')) p.hidden = p.dataset.panel !== tab;
   for (const a of document.querySelectorAll('[data-tab]')) a.setAttribute('aria-selected', String(a.dataset.tab === tab));
 }
@@ -506,6 +642,6 @@ load().then((data) => {
   D = data;
   $('#loading').hidden = true;
   $('#stamp').textContent = D.meta.generated_at ? `Data from ${fmt(D.meta.generated_at)}` : '';
-  renderSources(); renderActivity(); renderEventsShell(); renderEventsBody(); wireEvents(); renderClassesShell(); renderClassesBody(); wireClasses(); show();
+  renderSources(); renderActivity(); renderEventsShell(); renderEventsBody(); wireEvents(); renderClassesShell(); renderClassesBody(); wireClasses(); renderCampsShell(); renderCampsBody(); wireCamps(); show();
   addEventListener('hashchange', show);
 }).catch((e) => { $('#loading').textContent = `Could not load the pipeline data: ${e.message}`; });

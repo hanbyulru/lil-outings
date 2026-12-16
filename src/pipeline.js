@@ -3,6 +3,7 @@ import { seedInterestRules } from './adapters/manual.js';
 import { runSummary, recordRun } from './runlog.js';
 import { checkCurated } from './curated.js';
 import { findPlaceLeads } from './leads.js';
+import { buildCamps } from './camps.js';
 import { venueQuery } from './adapters/activenet.js';
 import { EVENT_ADAPTERS, PLACE_ADAPTERS, PROGRAM_ADAPTERS, CLASS_ADAPTERS } from './adapters/index.js';
 import { normalizeEvent, withinHorizon, normalizeVenueKey, guessVenue } from './normalize.js';
@@ -223,6 +224,10 @@ export async function refresh({ offline = false, now = new Date(), useLLM = true
   // Known = every hand-entered place (class providers and closed ones included) plus everything on the site.
   const placeLeads = await findPlaceLeads({ statePath: `${cacheDir}/place-leads-state.json`, places: [...readJson('config/places.seed.json'), ...places], http: ctx.http, today, offline: !!off, log });
 
+  // Camps for school breaks (admin dashboard Camps tab; owner, Dec 2026): registration camps + config/camps.json + places that mention camps.
+  const seedPlaces = readJson('config/places.seed.json').map((p) => ({ ...p, district: locate(p.lat, p.lon)?.district || null }));
+  const camps = await buildCamps({ classes, places: seedPlaces, placeDistrict: (id) => seedPlaces.find((p) => p.id === id)?.district || null, statePath: `${cacheDir}/camps-state.json`, http: ctx.http, offline: !!off, log });
+
   mkdirSync(outDir, { recursive: true });
   const meta = {
     generated_at: now.toISOString(), today, mode: offline ? 'demo (sample feeds)' : 'live',
@@ -242,6 +247,7 @@ export async function refresh({ offline = false, now = new Date(), useLLM = true
   writeFileSync(`${outDir}/curated.json`, JSON.stringify(curated, null, 1));
   writeFileSync(`${outDir}/classes.json`, JSON.stringify(classes));
   writeFileSync(`${outDir}/place_leads.json`, JSON.stringify(placeLeads, null, 1));
+  writeFileSync(`${outDir}/camps.json`, JSON.stringify(camps));
   writeFileSync(`${outDir}/class_providers.json`, JSON.stringify(classProviders.map(({ id, name, kind, explore, address, url, lat, lon, chain, note }) => ({ id, name, kind, explore, address, url, lat, lon, chain: chain || null, note: note || '' })), null, 1));
   log(`published ${kept.length} events, ${programs.length} programs, ${places.length} places -> ${outDir}`);
   return { events: kept, places, programs, meta };
