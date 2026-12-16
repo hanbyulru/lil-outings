@@ -10,6 +10,10 @@ import { dirname } from 'node:path';
 import { politeFetch } from './lib/http.js';
 import { htmlToText } from './lib/html.js';
 import { textFingerprint, mergeCheck } from './curated.js';
+import { fetchLittleGymCamps } from './adapters/littlegym.js';
+
+// Camp sources that read a provider's own camp calendar (config/camps.json "sources").
+const CAMP_ADAPTERS = { littlegym: fetchLittleGymCamps };
 
 const CAMP_NAME = /\bcamps?\b|no[- ]school day|school'?s? out/i;
 const day = (d) => Date.parse(`${d}T12:00:00Z`);
@@ -74,6 +78,26 @@ export function campCandidates(places, entries, ignore = []) {
     .map((p) => ({ id: p.id, name: p.name, url: p.url || null, address: p.address || '', note: p.note || '', class_provider: !!p.class_provider, district: p.district || null, explore: p.explore || [] }));
 }
 
+const norm = (s) => String(s || '').toLowerCase().replace(/[—–].*$/, '').replace(/&/g, ' and ').replace(/\b(camps?|the|of|inc|llc|pdx|portland)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * Camp providers listed on a camp directory page (ProjectKids: links to /<city>/camps/<slug>), each marked known when
+ * its name matches a provider, camp name or venue we already have, or a place we list. Only names and links are kept:
+ * the owner checks the provider's own page before adding anything.
+ */
+export function directoryLeads(html, pageUrl, knownNames) {
+  const known = knownNames.map(norm).filter((k) => k.length >= 4);
+  const out = new Map();
+  for (const m of String(html).matchAll(/href="(\/[a-z-]+\/camps\/[a-z0-9-]+)"[^>]*>\s*([^<]{2,100}?)\s*</g)) {
+    const url = new URL(m[1], pageUrl).href;
+    if (out.has(url)) continue;
+    const name = m[2].replace(/&amp;/g, '&').replace(/&#8217;|&rsquo;/g, '’').trim();
+    const n = norm(name);
+    out.set(url, { name, url, known: !!n && known.some((k) => k === n || (n.length >= 6 && k.includes(n)) || (k.length >= 6 && n.includes(k))) });
+  }
+  return [...out.values()];
+}
+
 export async function buildCamps({ configPath = 'config/camps.json', classes = [], places = [], placeDistrict = () => null, statePath, http, offline = false, log = () => {} }) {
   if (!existsSync(configPath)) return { seasons: [], camps: [], candidates: [], lead_pages: [] };
   const cfg = JSON.parse(readFileSync(configPath, 'utf8'));
@@ -108,9 +132,35 @@ export async function buildCamps({ configPath = 'config/camps.json', classes = [
     return row;
   });
   const fromClasses = classes.filter(isCamp).map((c) => campFromClass(c, seasons));
-  const camps = [...fromClasses, ...curated];
+
+  // Providers' own camp calendars (The Little Gym...).
+  const fromSources = [], sourceStatus = [];
+  for (const src of (cfg.sources || []).filter((s) => s.enabled !== false)) {
+    if (offline || !CAMP_ADAPTERS[src.type]) { sourceStatus.push({ id: src.id, name: src.name, ok: null, status: offline ? 'not_checked' : 'unknown_type' }); continue; }
+    try {
+      const rows = await CAMP_ADAPTERS[src.type](src, { http });
+      for (const r of rows) {
+        const sessions = r.sessions || [];
+        fromSources.push({ origin: 'provider', source: src.id, register_url: null, days: [], unlimited: false, capacity: null, notes: '', page: null, place: src.place || null, ...r, id: `src:${r.id}`, season: seasonFor(sessions, seasons), weeks: weeksOf(sessions) });
+      }
+      sourceStatus.push({ id: src.id, name: src.name, ok: true, found: rows.length });
+    } catch (err) {
+      sourceStatus.push({ id: src.id, name: src.name, ok: false, error: String(err.message || err).slice(0, 200) });
+    }
+  }
+  const camps = [...fromClasses, ...fromSources, ...curated];
+
+  // Camp directories: providers they list that we don't have yet.
+  const knownNames = [...camps.flatMap((c) => [c.provider, c.name, c.venue]), ...places.map((p) => p.name), ...(cfg.sources || []).flatMap((s) => (s.locations || []).map((l) => l.name))];
+  const leadPages = [];
+  for (const lp of cfg.lead_pages || []) {
+    if (lp.parse !== 'directory' || offline) { leadPages.push({ ...lp, leads: null }); continue; }
+    try { leadPages.push({ ...lp, ok: true, leads: directoryLeads(await politeFetch(lp.url, http), lp.url, knownNames) }); }
+    catch (err) { leadPages.push({ ...lp, ok: false, error: String(err.message || err).slice(0, 200), leads: null }); }
+  }
   const candidates = campCandidates(places, entries, cfg.ignore_places || []);
   const bad = curated.filter((c) => c.page && c.page.ok === false).length;
-  log(`  camps: ${fromClasses.length} from registration, ${curated.length} hand-entered (${bad} page${bad === 1 ? '' : 's'} unreachable), ${candidates.length} places to check`);
-  return { seasons, camps, candidates, lead_pages: cfg.lead_pages || [] };
+  const newLeads = leadPages.reduce((a, lp) => a + (lp.leads || []).filter((l) => !l.known).length, 0);
+  log(`  camps: ${fromClasses.length} from registration, ${fromSources.length} from provider calendars, ${curated.length} hand-entered (${bad} page${bad === 1 ? '' : 's'} unreachable), ${candidates.length} places to check, ${newLeads} directory leads`);
+  return { seasons, camps, candidates, sources: sourceStatus, lead_pages: leadPages };
 }

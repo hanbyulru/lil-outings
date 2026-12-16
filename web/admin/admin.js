@@ -525,7 +525,7 @@ function weeksOfRange(a, b) {
   return out;
 }
 function pageChip(c) {
-  if (c.origin === 'registration') return c.unlimited ? '<span class="chip ok">Open</span>' : c.openings != null ? `<span class="chip ${c.openings > 3 ? 'ok' : 'warn'}">${n(c.openings)} spot${c.openings === 1 ? '' : 's'} left</span>` : '<span class="chip off">Spots on page</span>';
+  if (c.origin === 'registration' || c.origin === 'provider') return c.unlimited ? '<span class="chip ok">Open</span>' : c.openings != null ? `<span class="chip ${c.openings > 3 ? 'ok' : 'warn'}">${n(c.openings)} spot${c.openings === 1 ? '' : 's'} left</span>` : '<span class="chip off">Spots on page</span>';
   const p = c.page;
   if (!p) return '<span class="chip off">No link</span>';
   if (p.status === 'not_checked') return '<span class="chip off">Not checked (demo)</span>';
@@ -539,7 +539,7 @@ function renderCampsShell() {
   const weeks = seasonWeeks(se).map((w) => [w, `Week of ${fmtDay(w)}`]);
   const kinds = [...new Set((D.camps.camps || []).map((c) => c.kind))].map((k) => [k, KIND_LABEL[k] || ({ nature: 'Nature & outdoors' })[k] || k]);
   const districts = K.region ? (D.region[K.region]?.districts || []).map((d) => [d, D.district[d]?.name || d]) : D.geo.districts.map((d) => [d.id, d.name]).sort((a, b) => a[1].localeCompare(b[1]));
-  $('#tab-camps').innerHTML = `<h1>Camps</h1><p class="lede">Day camps for school breaks: Parks &amp; Rec registration camps with open spots (refreshed every run), hand-entered camps from businesses and museums (<code>config/camps.json</code>, each page checked every run), and places we list that mention camps but have no entry yet.</p>
+  $('#tab-camps').innerHTML = `<h1>Camps</h1><p class="lede">Day camps for school breaks: Parks &amp; Rec registration camps with open spots and providers' own camp calendars (The Little Gym), both refreshed every run; hand-entered camps from businesses and museums (<code>config/camps.json</code>, each page checked every run), and places we list that mention camps but have no entry yet.</p>
   <form class="filters" onsubmit="return false">
     <label>Break<select id="k-season"><option value="">All dates</option>${seasons.map((s) => `<option value="${esc(s.id)}" ${s.id === K.season ? 'selected' : ''}>${esc(s.name)} (${esc(fmtDay(s.start))} – ${esc(fmtDay(s.end))})</option>`).join('')}</select></label>
     <label class="search">Search<input id="k-q" type="search" placeholder="Camp, provider, venue…" value="${esc(K.q)}"></label>
@@ -548,7 +548,7 @@ function renderCampsShell() {
     <label>Kind<select id="k-kind">${options(kinds, K.kind, 'All kinds')}</select></label>
     <label>Region<select id="k-region">${options(D.geo.regions.map((r) => [r.id, r.name]), K.region, 'All regions')}</select></label>
     <label>District<select id="k-district">${options(districts, K.district, 'All districts')}</select></label>
-    <label>Found by<select id="k-origin">${options([['registration', 'Parks & Rec registration'], ['curated', 'Hand-entered']], K.origin, 'Either')}</select></label>
+    <label>Found by<select id="k-origin">${options([['registration', 'Parks & Rec registration'], ['provider', 'Provider camp calendar'], ['curated', 'Hand-entered']], K.origin, 'Any')}</select></label>
   </form>
   ${se?.notes ? `<p class="note">${esc(se.notes)}</p>` : ''}
   <div class="actions"><button type="button" id="k-reset">Clear filters</button><button type="button" id="k-csv">Download CSV</button><span class="note" id="k-count"></span></div>
@@ -577,9 +577,11 @@ function renderCampsBody() {
     return `<tr class="region"><td>${esc(r.name)}</td>${cols.map(([w]) => `<td>${ds.reduce((a, d) => a + (cnt[d]?.[w] || 0), 0) || '·'}</td>`).join('')}<td class="tot">${rt}</td></tr>`
       + ds.map((d) => `<tr><td>${esc(D.district[d]?.name || d)}</td>${cols.map(([w]) => { const k = cnt[d]?.[w] || 0; return `<td class="cell ${k ? '' : 'zero'}" style="${shade(k)}">${k}</td>`; }).join('')}<td class="tot">${rowTot[d] || 0}</td></tr>`).join('');
   }).join('') + (rowTot._unplaced ? `<tr><td>Several sites or not placed</td>${cols.map(([w]) => `<td>${cnt._unplaced?.[w] || 0}</td>`).join('')}<td class="tot">${rowTot._unplaced}</td></tr>` : '');
-  const sorted = list.slice().sort((a, b) => String(a.sessions[0]?.start || '9').localeCompare(String(b.sessions[0]?.start || '9')) || a.provider.localeCompare(b.provider) || a.name.localeCompare(b.name));
+  // By first date; on the same date, camps read from registration systems and provider calendars (live spots) come before hand-entered ones.
+  const RANK = { registration: 0, provider: 1, curated: 2 };
+  const sorted = list.slice().sort((a, b) => String(a.sessions[0]?.start || '9').localeCompare(String(b.sessions[0]?.start || '9')) || (RANK[a.origin] ?? 3) - (RANK[b.origin] ?? 3) || a.provider.localeCompare(b.provider) || a.name.localeCompare(b.name));
   const table = sorted.slice(0, K.shown).map((c) => `<tr>
-    <td>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}<span class="sub">${esc(c.provider)}${c.origin === 'curated' ? ' · hand-entered' : ''}</span>${c.notes ? `<span class="sub">${esc(c.notes)}</span>` : ''}</td>
+    <td>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}<span class="sub">${esc(c.provider)}${c.origin === 'curated' ? ' · hand-entered' : c.origin === 'provider' ? ' · provider calendar' : ''}</span>${c.notes ? `<span class="sub">${esc(c.notes)}</span>` : ''}</td>
     <td>${esc(c.ages_text || '—')}</td>
     <td class="num">${esc(sessionText(c))}${c.days?.length ? `<span class="sub">${esc(c.days.join(', '))}</span>` : ''}</td>
     <td>${esc(c.hours || '—')}</td>
@@ -588,12 +590,14 @@ function renderCampsBody() {
     <td>${pageChip(c)}</td></tr>`).join('');
   const cands = D.camps.candidates || [];
   const leadPages = D.camps.lead_pages || [];
+  const dirLeads = leadPages.flatMap((lp) => (lp.leads || []).filter((l) => !l.known).map((l) => ({ ...l, page: lp.name })));
+  const srcStatus = D.camps.sources || [];
   $('#k-body').innerHTML = `
   <div class="tiles">
     <div class="tile"><b>${n(list.length)}</b><small>camps</small></div>
     <div class="tile"><b>${n(providers.size)}</b><small>providers</small></div>
     ${weeks.map((w) => `<div class="tile"><b>${n(list.filter((c) => c.weeks.includes(w)).length)}</b><small>week of ${esc(fmtDay(w))}</small></div>`).join('')}
-    <div class="tile"><b>${n(spots)}</b><small>open spots listed (registration)</small></div>
+    <div class="tile"><b>${n(spots)}</b><small>open spots listed (registration and provider calendars)</small></div>
     ${unconfirmed ? `<div class="tile warn"><b>${n(unconfirmed)}</b><small>dates not confirmed</small></div>` : ''}
   </div>
   <h2>Camps <small class="note">${list.length > K.shown ? `first ${K.shown} of ${n(list.length)}` : n(list.length)}, by first date</small></h2>
@@ -604,12 +608,16 @@ function renderCampsBody() {
     <div class="tablewrap" style="border:0"><table class="matrix"><thead><tr><th>Area</th>${cols.map(([, l]) => `<th>${esc(l)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}</tbody></table></div></div>
   <h2>Places that mention camps <small class="note">${n(cands.length)} with no camp entry yet: check their sites and add what you find to config/camps.json</small></h2>
   <div class="tablewrap"><table><thead><tr><th>Place</th><th>What we say about it</th><th>Area</th></tr></thead><tbody>${cands.map((p) => `<tr><td>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>` : esc(p.name)}${p.class_provider ? '<span class="sub">class provider (hidden from Places)</span>' : ''}</td><td>${esc(p.note)}</td><td>${esc(D.district[p.district]?.name || '—')}</td></tr>`).join('') || '<tr><td colspan="3" class="note">None.</td></tr>'}</tbody></table></div>
-  ${leadPages.length ? `<h2>Where to look for more</h2><div class="card"><ul>${leadPages.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a></li>`).join('')}</ul><p class="note">Parent-site roundups and camp directories. Add a camp from them only after checking the provider's own page.</p></div>` : ''}`;
+  ${dirLeads.length ? `<h2>Camp providers we don't have yet <small class="note">${n(dirLeads.length)} listed by camp directories this run</small></h2>
+  <div class="tablewrap"><table><thead><tr><th>Provider</th><th>Listed on</th></tr></thead><tbody>${dirLeads.map((l) => `<tr><td><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a></td><td>${esc(l.page)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Names and links only: open the provider's own site before adding a camp to config/camps.json, or give it a camp calendar source if its site lists camps in a regular format.</p>` : ''}
+  ${leadPages.length ? `<h2>Where to look for more</h2><div class="card"><ul>${leadPages.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>${l.leads ? ` <span class="note">(read every run: ${n(l.leads.length)} providers, ${n(l.leads.filter((x) => !x.known).length)} new)</span>` : l.ok === false ? ' <span class="chip bad">Didn\'t load</span>' : ''}</li>`).join('')}</ul><p class="note">Parent-site roundups and camp directories. Add a camp from them only after checking the provider's own page.</p></div>` : ''}
+  ${srcStatus.length ? `<p class="note">Provider camp calendars: ${srcStatus.map((s) => `${esc(s.name)} ${s.ok ? `(${n(s.found)} camps)` : s.ok === false ? `<span class="chip bad">failed</span>` : '(not checked)'}`).join('; ')}</p>` : ''}`;
 }
 function campsCsv(list) {
   const cols = ['name', 'provider', 'found_by', 'kind', 'ages', 'age_min', 'age_max', 'dates', 'weeks', 'hours', 'venue', 'districts', 'cost', 'open_spots', 'page_status', 'url', 'notes'];
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = list.map((c) => [c.name, c.provider, c.origin === 'registration' ? 'Parks & Rec registration' : 'hand-entered', c.kind, c.ages_text, c.age_min, c.age_max, sessionText(c), c.weeks.join(' '), c.hours, c.venue, c.districts.map((d) => D.district[d]?.name || d).join('; '), c.price_text, c.unlimited ? 'unlimited' : c.openings, c.page?.status || '', c.url, c.notes].map(q).join(','));
+  const lines = list.map((c) => [c.name, c.provider, ({ registration: 'Parks & Rec registration', provider: 'provider camp calendar', curated: 'hand-entered' })[c.origin] || c.origin, c.kind, c.ages_text, c.age_min, c.age_max, sessionText(c), c.weeks.join(' '), c.hours, c.venue, c.districts.map((d) => D.district[d]?.name || d).join('; '), c.price_text, c.unlimited ? 'unlimited' : c.openings, c.page?.status || '', c.url, c.notes].map(q).join(','));
   const blob = new Blob([[cols.join(','), ...lines].join('\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lil-outings-camps-${portlandToday()}.csv`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);

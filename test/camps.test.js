@@ -57,3 +57,27 @@ test('buildCamps offline: registration camps + entries, pages not checked', asyn
   assert.deepEqual(e.districts, ['inner-se']);
   assert.equal(e.page.status, 'not_checked');
 });
+
+test('The Little Gym: camps from the page calendar JSON', async () => {
+  const { parseLittleGym } = await import('../src/adapters/littlegym.js');
+  const { readFileSync } = await import('node:fs');
+  const camps = parseLittleGym(readFileSync(new URL('./fixtures/littlegym-camps.html', import.meta.url), 'utf8'));
+  assert.equal(camps.length, 3);
+  assert.equal(camps[0].name, 'Penguins VS. Polar Bears Camp');
+  assert.equal(camps[0].start, '2026-12-21');
+  assert.deepEqual([camps[0].age_min, camps[0].age_max, camps[0].ages_text], [3, 12, 'Ages 3 - 12']);
+  assert.deepEqual(camps[0].sessions[0], { date: '2026-12-21', start_min: 780, end_min: 960, price: 55, spots: 5, name: 'Afternoon Session' });
+  assert.equal(camps[2].sessions.length, 2);
+  assert.deepEqual(parseLittleGym('<script>window.UC_Season_Camps = [];</script>'), []);
+  assert.deepEqual(parseLittleGym('<p>no calendar</p>'), []);
+});
+
+test('directoryLeads: provider links, known ones marked', async () => {
+  const { directoryLeads } = await import('../src/camps.js');
+  const html = '<a href="/portland-or/camps/montavilla-community-center-camps">Montavilla Community Center Camps — Portland Parks &amp; Recreation</a>'
+    + '<a href="/portland-or/camps/school-of-rock-portland">School of Rock Portland</a><a href="/portland-or/camps/school-of-rock-portland">School of Rock Portland</a>'
+    + '<a href="/portland-or/camps/the-little-gym-of-lake-oswego">The Little Gym of Lake Oswego</a>';
+  const leads = directoryLeads(html, 'https://projectkids.io/portland-or/winter-break-camps', ['Montavilla Community Center', 'The Little Gym of Lake Oswego']);
+  assert.deepEqual(leads.map((l) => [l.name, l.known]), [['Montavilla Community Center Camps — Portland Parks & Recreation', true], ['School of Rock Portland', false], ['The Little Gym of Lake Oswego', true]]);
+  assert.equal(leads[1].url, 'https://projectkids.io/portland-or/camps/school-of-rock-portland');
+});
