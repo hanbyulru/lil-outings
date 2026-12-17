@@ -1071,8 +1071,15 @@ function campDetails(c) {
  * a bar placed by its hours (the cell spans the calendar's hours, with light lines at 9, 12 and 3). Hours unknown: a dashed
  * bar across the day. Rows are grouped by camp type, in menu order.
  */
-// A bar's label as fits its length: "9am–3pm" (5+ hours), "9–12" (3+, on the hour), else none (the hours show on hover and in the details).
-const barLabel = (a, b) => (b - a >= 300 ? `<b>${spanLabel(a, b)}</b>` : b - a >= 180 && !(a % 60) && !(b % 60) ? `<b>${hourLabel(a, false)}–${hourLabel(b, false)}</b>` : '');
+// A bar's label as fits its length: "9am–3pm" (5+ hours), "9–12" or "11:45–2:45" (2.5+), else none (the hours show on hover and in the details).
+const barLabel = (a, b) => (b - a >= 300 ? `<b>${spanLabel(a, b)}</b>` : b - a >= 150 ? `<b${a % 60 || b % 60 ? ' class="mm"' : ''}>${hourLabel(a, false)}–${hourLabel(b, false)}</b>` : '');
+// A row's short price: "$55/session", "$219 or $289/week", "$210 half-day" (the first of a long list); none when the source has no figure ("View fee details").
+function shortPrice(t) {
+  let p = String(t || '').split(';')[0].replace(/\s*\([^)]*\)/g, '').replace(/ a (day|week|session)\b/g, '/$1').trim();
+  if (!/^\$\d/.test(p)) return '';
+  if (p.length > 20) p = p.split(',')[0];
+  return p;
+}
 function campRow(c, days, h0, h1, today) {
   const span = (h1 - h0) * 60, col = campColor(c.type), open = S.campSel === c.id;
   const cells = days.map((d) => {
@@ -1084,7 +1091,7 @@ function campRow(c, days, h0, h1, today) {
     return `<div class="cc on${d.date < today ? ' past' : ''}">${bar}</div>`;
   }).join('');
   const full = c.openings === 0 ? ' <span class="full">Full</span>' : '';
-  return `<div class="camprow${open ? ' open' : ''}" style="--c:${col}${c.type === 'day' || c.type === 'stage' ? ';--t:#16181D' : ''}"><button class="cname" data-camp="${esc(c.id)}" aria-expanded="${open}"><b>${esc(c.name)}</b><span>${esc(c.provider)}${c.age_min != null ? ` · ${c.age_min}–${c.age_max ?? '12+'}` : ''}${full}</span></button><div class="cdays">${cells}</div>${open ? campDetails(c) : ''}</div>`;
+  return `<div class="camprow${open ? ' open' : ''}" style="--c:${col}${c.type === 'day' || c.type === 'stage' ? ';--t:#16181D' : ''}"><button class="cname" data-camp="${esc(c.id)}" aria-expanded="${open}"><b>${esc(c.name)}</b><span>${esc(c.provider)}${c.age_min != null ? ` · <i>Ages ${c.age_min}–${c.age_max ?? '12+'}</i>` : ''}${shortPrice(c.price_text) ? ` · <em class="cprice">${esc(shortPrice(c.price_text))}</em>` : ''}${full}</span></button><div class="cdays">${cells}</div>${open ? campDetails(c) : ''}</div>`;
 }
 function renderCamps() {
   if (!campsOn() || document.body.dataset.view !== 'camps') return;

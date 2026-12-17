@@ -502,7 +502,7 @@ dialog.savedlist h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase
 .camprow .cname{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:var(--ink);background:none;border:0;padding:10px 14px 10px 20px;cursor:pointer;min-width:0}
 .camprow .cname::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--c)}
 .camprow .cname b{font-size:15px;line-height:1.3;font-weight:600}
-.camprow .cname span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camprow .cname span{font-size:13px;line-height:1.4;color:var(--muted)}
 .camprow .cname:hover b{text-decoration:underline}
 .camprow .cname .full{color:#B4372A;font-weight:600}
 .cdays{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -510,7 +510,10 @@ dialog.savedlist h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase
 .cc.closed{background:repeating-linear-gradient(135deg,var(--paper) 0 8px,#fff 8px 16px)}
 .cc.past .bar{opacity:.4}
 .bar{position:absolute;top:50%;height:24px;transform:translateY(-50%);border-radius:8px;background:var(--c);display:flex;align-items:center;overflow:hidden;font-style:normal}
-.bar b{font-size:11px;font-weight:600;color:var(--t,#fff);padding:0 7px;white-space:nowrap}
+.bar b{font-size:11px;font-weight:600;color:var(--t,#fff);padding:0 5px;white-space:nowrap;letter-spacing:-.3px}
+.bar b.mm{font-size:9.5px;padding:0 4px}
+.cname span i{font-style:normal;white-space:nowrap}
+.cname .cprice{white-space:nowrap;font-style:normal;color:var(--ink,#16181D);font-weight:600}
 .bar.vary{left:6%;width:88%;background:transparent;border:1.5px dashed var(--c)}
 .camphead{position:sticky;top:0;z-index:3;background:#fff;border-top:0;border-radius:20px 20px 0 0;box-shadow:0 1px 0 var(--hair2)}
 .camphead .cc{min-height:0;padding:12px 8px 24px;background:none}

@@ -107,7 +107,7 @@ Google Analytics 4, Measurement ID `G-VY8N6BJX9H` (tag in `web/index.html`; not 
 | `choose_place_kind` | `kind` | Places list |
 | `choose_camp_type` | `type` (sports, gym, art, stage, science, nature, swim, day, all) | Camps headline menu |
 | `choose_camp_week` | `week` (its Monday) | Camps week buttons |
-| `open_camp_block` | | A calendar block on Camps |
+| `open_camp` | | A calendar block on Camps |
 | `tap_map_pin` | | map pins |
 | `open_event_details` | `event_title` | an event's Details link |
 | `open_place_site` | `place_name`, `kind` | a place's website link |
