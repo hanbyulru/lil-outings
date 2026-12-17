@@ -2613,5 +2613,163 @@
    "indoor_play"
   ],
   "note": "Pretend-play museum with a mini town to explore, at Tanasbourne Town Center."
+ },
+ {
+  "interests": [
+   "play"
+  ],
+  "hours_text": "Check site for class times",
+  "class_provider": true,
+  "kind": "swim school",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "gymnastics"
+  ],
+  "id": "seed-childrenofthesea",
+  "name": "Children of the Sea Swim School",
+  "lat": 45.50886,
+  "lon": -122.7813,
+  "address": "10225 SW Park Way, Portland",
+  "url": "https://www.childrenofthesea.com",
+  "age_min": 0,
+  "age_max": 12,
+  "note": "Indoor swim school with weekly lessons from babies up, focused on water safety."
+ },
+ {
+  "interests": [
+   "play"
+  ],
+  "hours_text": "Check site for class times",
+  "class_provider": true,
+  "kind": "swim school",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "gymnastics"
+  ],
+  "id": "seed-swimbabes",
+  "name": "Swimbabes",
+  "lat": 45.44707,
+  "lon": -122.60856,
+  "address": "10552 SE 52nd Ave, Milwaukie",
+  "url": "http://www.swimbabes.net",
+  "age_min": 0,
+  "age_max": 6,
+  "note": "Oregon's first swim school for newborns to age 6, with parent-and-baby classes."
+ },
+ {
+  "interests": [
+   "play"
+  ],
+  "hours_text": "Check site for class times",
+  "class_provider": true,
+  "kind": "swim school",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "gymnastics"
+  ],
+  "id": "seed-farber",
+  "name": "Farber Swim School",
+  "lat": 45.48413,
+  "lon": -122.7743,
+  "address": "9470 SW Beaverton Hillsdale Hwy, Beaverton (a second pool nearby on the same highway)",
+  "url": "https://farberswimschool.com",
+  "age_min": 0,
+  "age_max": 12,
+  "note": "Baby & Me classes from about 4 months, then private and semi-private lessons from age 3, same teacher each week."
+ },
+ {
+  "interests": [
+   "play"
+  ],
+  "hours_text": "Check site for class times",
+  "class_provider": true,
+  "kind": "swim school",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "gymnastics"
+  ],
+  "id": "seed-goldfish-sherwood",
+  "chain": "Goldfish Swim School",
+  "name": "Goldfish Swim School Sherwood",
+  "lat": 45.3641,
+  "lon": -122.83585,
+  "address": "21558 SW Langer Farms Pkwy, Sherwood",
+  "url": "https://goldfishswimschool.com/sherwood/",
+  "age_min": 0,
+  "age_max": 12,
+  "note": "Year-round weekly lessons for about 4 months to 12 years in a warm indoor pool; Jump Start Clinics (several days in a row) over school breaks."
+ },
+ {
+  "interests": [
+   "play"
+  ],
+  "hours_text": "Check site for class times",
+  "class_provider": true,
+  "kind": "swim school",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "gymnastics"
+  ],
+  "id": "seed-goldfish-westlinn",
+  "chain": "Goldfish Swim School",
+  "name": "Goldfish Swim School West Linn",
+  "lat": 45.34635,
+  "lon": -122.65223,
+  "address": "2070 8th Ave, West Linn",
+  "url": "https://goldfishswimschool.com/west-linn/",
+  "age_min": 0,
+  "age_max": 12,
+  "note": "Year-round weekly lessons for about 4 months to 12 years in a warm indoor pool; Jump Start Clinics (several days in a row) over school breaks."
+ },
+ {
+  "interests": [
+   "play"
+  ],
+  "hours_text": "Check site for class times",
+  "class_provider": true,
+  "kind": "swim school",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "gymnastics"
+  ],
+  "id": "seed-goldfish-vancouver",
+  "chain": "Goldfish Swim School",
+  "name": "Goldfish Swim School Vancouver",
+  "lat": 45.65791,
+  "lon": -122.58185,
+  "address": "8700 NE Vancouver Mall Dr, Suite 191, Vancouver, WA",
+  "url": "https://goldfishswimschool.com/vancouver/",
+  "age_min": 0,
+  "age_max": 12,
+  "note": "Year-round weekly lessons for about 4 months to 12 years in a warm indoor pool; Jump Start Clinics (several days in a row) over school breaks."
+ },
+ {
+  "interests": [
+   "play"
+  ],
+  "hours_text": "Check site for class times",
+  "class_provider": true,
+  "kind": "swim school",
+  "cost": "paid",
+  "setting": "indoor",
+  "explore": [
+   "gymnastics"
+  ],
+  "id": "seed-emler-tualatin",
+  "chain": "Emler Swim School",
+  "name": "Emler Swim School Tualatin",
+  "lat": 45.37936,
+  "lon": -122.76053,
+  "address": "19449 SW Martinazzi Ave, Tualatin",
+  "url": "https://emlerswimschool.com/locations/oregon/tualatin/",
+  "age_min": 0,
+  "age_max": 12,
+  "note": "Year-round group and private swim lessons in an indoor pool, enrolled by the month."
  }
 ]
