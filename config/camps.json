@@ -832,6 +832,53 @@
       "notes": "Dates not confirmed. Listed in PDX Parent's winter break roundup (last season: junior engineers camp at Milwaukie Community Center). NCPRD's 2026-27 Winter & Spring Discovery Guide opened winter registration Dec 1 (residents) and Dec 8; check its Winter Break Camps catalog tab."
     },
     {
+      "id": "nike-tennis-lewis-clark-winter-2026",
+      "season": "winter-2026",
+      "provider": "Nike Tennis Camps (US Sports Camps)",
+      "name": "Nike Tennis Camp at Lewis & Clark (half day)",
+      "url": "https://www.ussportscamps.com/tennis/nike/nike-tennis-camp-at-lewis-clark-college",
+      "kind": "sports",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-23"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-30"
+        }
+      ],
+      "ages_text": "Ages 8-17",
+      "age_min": 8,
+      "age_max": 12,
+      "hours": "9:00 AM to 12:00 PM",
+      "price_text": "$304 a session",
+      "venue": "Lewis & Clark College, 0615 SW Palatine Hill Rd",
+      "districts": [
+        "sw-portland"
+      ],
+      "notes": "Dates and price from US Sports Camps' listing (Dec 2026); hours from the camp page's undated winter schedule. Confirm on the provider page."
+    },
+    {
+      "id": "baxtersports-winter-2026",
+      "season": "winter-2026",
+      "provider": "BaxterSports",
+      "name": "Winter Break Camp",
+      "url": "https://www.care.com/connect/baxtersports/series/121693-winter-break-camp-week-2",
+      "kind": "sports",
+      "sessions": [],
+      "ages_text": "Ages 5-14",
+      "age_min": 5,
+      "age_max": 12,
+      "hours": "See page",
+      "price_text": "See page",
+      "venue": "5800 SE Division St",
+      "districts": [
+        "inner-se"
+      ],
+      "notes": "Dates not confirmed: the Care.com sign-up pages found (Dec 2026) show last season's sessions (Mon Dec 29, i.e. 2025, $325 a week) and conflicting venues and hours. All-day sports camp in the gym. Add sessions once 2026 dates are posted."
+    },
+    {
       "id": "goldfish-sherwood-spring-2027",
       "season": "spring-2027",
       "provider": "Goldfish Swim School Sherwood",
