@@ -896,6 +896,72 @@
       "notes": "Dates not confirmed: last season the nonprofit ran a free winter break camp at Portland Tennis Center (Dec 26, 29-30, 2025, per its fundraising page). No 2026 listing found (Dec 2026); ask Kids N' Tennis or the tennis center (503-823-3189)."
     },
     {
+      "id": "childrens-gym-winter-2026",
+      "season": "winter-2026",
+      "provider": "The Children's Gym",
+      "name": "Winter Break Gymnastics Camp",
+      "url": "https://www.childrensgym.com/camps/",
+      "kind": "sports",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-24"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-31"
+        }
+      ],
+      "ages_text": "Ages 3½-4 (older kids: see page)",
+      "age_min": 3,
+      "age_max": 4,
+      "hours": "See page",
+      "price_text": "See page",
+      "place": "seed-childrensgym",
+      "venue": "The Children's Gym, 1625 NE Sandy Blvd",
+      "districts": [
+        "inner-eastside"
+      ],
+      "notes": "Dates from the gym's own Winter Break Camp (Ages 3-4) page found by search (Dec 2026): week 1 Mon-Thu Dec 21-24, week 2 Dec 28-31; one listing showed week 1 full. Its camps page says it runs camps over most PPS breaks, including a full-day gymnastics camp for older kids. Confirm ages, hours and prices on the provider page."
+    },
+    {
+      "id": "circuit-winter-2026",
+      "season": "winter-2026",
+      "provider": "The Circuit Bouldering Gym",
+      "name": "Winter Climbing Camp",
+      "url": "https://www.thecircuitgym.com/southwest/youth",
+      "kind": "sports",
+      "sessions": [],
+      "ages_text": "See page",
+      "hours": "9:00 AM to 2:00 PM",
+      "price_text": "See page",
+      "place": "seed-circuit-sw",
+      "venue": "The Circuit SW, NE and Tigard gyms",
+      "districts": [
+        "sw-portland",
+        "inner-eastside",
+        "tigard"
+      ],
+      "notes": "Dates not confirmed: the gym's youth page (seen via search, Dec 2026) says winter camps run daily the last two weeks of December, Mon-Fri 9am-2pm, but gives no 2026 dates, ages or prices. Add sessions once confirmed."
+    },
+    {
+      "id": "naydenov-winter-2026",
+      "season": "winter-2026",
+      "provider": "Naydenov Gymnastics",
+      "name": "Winter Break Camp",
+      "url": "https://enrichment.kids/wa/vancouver/naydenov-gymnastics",
+      "kind": "sports",
+      "sessions": [],
+      "ages_text": "Ages 5-12",
+      "age_min": 5,
+      "age_max": 12,
+      "hours": "See page",
+      "price_text": "See page",
+      "venue": "Naydenov Gymnastics, Vancouver, WA",
+      "districts": [],
+      "notes": "Dates not confirmed: a directory says it runs winter break camps (ages 5-12) and one aggregator showed Dec 21, 2026, 9am-3pm (ages 6-12). The gym's own site wasn't checked. Find its site and add sessions once confirmed."
+    },
+    {
       "id": "goldfish-sherwood-spring-2027",
       "season": "spring-2027",
       "provider": "Goldfish Swim School Sherwood",
