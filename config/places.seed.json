@@ -2771,5 +2771,90 @@
   "age_min": 0,
   "age_max": 12,
   "note": "Year-round group and private swim lessons in an indoor pool, enrolled by the month."
+ },
+ {
+  "id": "seed-nwct-judy",
+  "name": "Northwest Children's Theater (The Judy)",
+  "kind": "theater",
+  "lat": 45.51693,
+  "lon": -122.68057,
+  "address": "1000 SW Broadway, Portland, OR 97205",
+  "url": "https://nwcts.org/",
+  "hours_text": "Shows on weekends; check the season schedule",
+  "age_min": 3,
+  "age_max": 12,
+  "interests": [
+   "art"
+  ],
+  "cost": "paid",
+  "setting": "indoor",
+  "note": "Portland's children's theater, in its downtown family arts center across from the Schnitzer: musicals made for kids, a holiday show each December, plus classes and camps.",
+  "explore": [
+   "art"
+  ]
+ },
+ {
+  "id": "seed-imago",
+  "name": "Imago Theatre",
+  "kind": "theater",
+  "lat": 45.52256,
+  "lon": -122.65799,
+  "address": "17 SE 8th Ave, Portland, OR 97214",
+  "url": "https://www.imagotheatre.com",
+  "hours_text": "Check site for shows",
+  "age_min": 4,
+  "age_max": 12,
+  "interests": [
+   "art"
+  ],
+  "cost": "paid",
+  "setting": "indoor",
+  "note": "Mask and movement theater whose wordless ZooZoo (animals, physical comedy) plays to families, usually over the winter holidays.",
+  "explore": [
+   "art"
+  ]
+ },
+ {
+  "id": "seed-lakewood-center",
+  "name": "Lakewood Center for the Arts",
+  "kind": "theater",
+  "lat": 45.4135,
+  "lon": -122.66472,
+  "address": "368 S State St, Lake Oswego, OR 97034",
+  "url": "https://lakewood-center.org/",
+  "hours_text": "Check site for shows",
+  "age_min": 3,
+  "age_max": 12,
+  "interests": [
+   "art"
+  ],
+  "cost": "paid",
+  "setting": "indoor",
+  "note": "Lake Oswego's community theater, with short shows for little kids through the year and the Peppermint Bear holiday show in December.",
+  "explore": [
+   "art",
+   "holidays"
+  ]
+ },
+ {
+  "id": "seed-portland-playhouse",
+  "name": "Portland Playhouse",
+  "kind": "theater",
+  "lat": 45.55532,
+  "lon": -122.65937,
+  "address": "602 NE Prescott St, Portland, OR 97211",
+  "url": "https://portlandplayhouse.org/",
+  "hours_text": "Check site for shows",
+  "age_min": 5,
+  "age_max": 12,
+  "interests": [
+   "art"
+  ],
+  "cost": "paid",
+  "setting": "indoor",
+  "note": "Theater in a former church in King neighborhood; its musical A Christmas Carol (ages 5 and up) is a Portland holiday tradition. Most of its other plays are for grown-ups.",
+  "explore": [
+   "holidays"
+  ]
  }
 ]
