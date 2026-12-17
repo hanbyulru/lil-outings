@@ -84,7 +84,7 @@ test('directoryLeads: provider links, known ones marked', async () => {
 
 // ---- the public Camps page ----
 import { parseHours, campType, campDates, publicCamps } from '../src/camps.js';
-import { campWeeks, dayBands, hourRange, spanLabel } from '../web/camps.js';
+import { campWeeks, hourRange, spanLabel } from '../web/camps.js';
 
 const WINTER = { id: 'w', name: 'Winter break 2026', start: '2026-12-21', end: '2027-01-01', closed_days: { '2026-12-25': 'Christmas Day', '2027-01-01': "New Year's Day" }, phrase: 'Winter camps' };
 
@@ -129,19 +129,12 @@ test('publicCamps: the coming season only, dated camps only, no admin notes', ()
   assert.equal(publicCamps(built, '2027-01-02').season, null);
 });
 
-test('calendar: weeks, hour range, and blocks that group similar hours into lanes', () => {
+test('calendar: weeks, hour range, labels', () => {
   const weeks = campWeeks(WINTER);
   assert.deepEqual(weeks.map((w) => w.monday), ['2026-12-21', '2026-12-28']);
   assert.deepEqual(weeks[0].open, ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24']);
   assert.equal(weeks[0].days[4].closed, 'Christmas Day');
-  const d = '2026-12-21', c = (id, a, b) => ({ id, dates: [d], start_min: a, end_min: b });
-  const { bands, untimed } = dayBands([c(1, 540, 900), c(2, 540, 960), c(3, 540, 720), c(4, 780, 960), { id: 5, dates: [d], start_min: null, end_min: null }], d);
-  assert.equal(untimed.length, 1);
-  assert.equal(bands.length, 3); // 9-3 and 9-4 share a block; 9-12 and 1-4 are their own
-  const full = bands.find((b) => b.camps.length === 2);
-  assert.deepEqual([full.start, full.end, full.lanes], [540, 960, 2]);
-  const am = bands.find((b) => b.start === 540 && b.end === 720), pm = bands.find((b) => b.start === 780);
-  assert.equal(am.lane, pm.lane); // the morning and afternoon blocks stack in one lane
+  const c = (id, a, b) => ({ id, dates: ['2026-12-21'], start_min: a, end_min: b });
   assert.deepEqual(hourRange([c(1, 450, 1080)]), [7, 18]);
   assert.equal(spanLabel(540, 900), '9am–3pm');
   assert.equal(spanLabel(510, 690), '8:30–11:30am');

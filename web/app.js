@@ -1,7 +1,7 @@
 import { googleCalendarUrl, icsText } from './calendar.js';
 import { filterEvents, filterPlaces, filterPrograms, whenRange, isFriday, isSaturday, isSunday, markSeries, collapseSeries } from './query.js';
 import { initMap, showPins } from './map.js';
-import { campWeeks, dayBands, hourRange, spanLabel, hourLabel } from './camps.js';
+import { campWeeks, hourRange, spanLabel, hourLabel } from './camps.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -109,7 +109,7 @@ const INK = '#16181D'; // headline underline once a menu is changed from its def
 let MAP = 'loading'; // 'loading' | true (real basemap) | false (illustrative fallback)
 let mapItems = [];
 let mapSel = null;
-const S = { ctypes: [] /* camp types picked on the Camps page */, campWeek: null, campDay: null, campSel: null, expanded: new Set() /* event ids whose description is opened */, whats: [], when: 'today', ages: [], open: null /* 'what' | 'age' | 'when' | 'loc' */, loc: null /* null | {region} | {district} | {picks: [{district}]} */, explore: 'indoor_play', showN: 24, sel: null, showMap: false };
+const S = { ctypes: [] /* camp types picked on the Camps page */, campWeek: null, campSel: null, expanded: new Set() /* event ids whose description is opened */, whats: [], when: 'today', ages: [], open: null /* 'what' | 'age' | 'when' | 'loc' */, loc: null /* null | {region} | {district} | {picks: [{district}]} */, explore: 'indoor_play', showN: 24, sel: null, showMap: false };
 
 function loadLoc() {
   try {
@@ -964,10 +964,8 @@ document.addEventListener('click', (ev) => {
   }
   if (d.what) { track('choose_interest', { interest: d.what }); S.whats = d.what === 'all' ? [] : togglePickIn(S.whats, d.what, WHAT.slice(1).map((w) => w[0])); saveWhats(); return afterPick(t, 'what', `[data-what="${d.what}"]`); }
   if (d.ctype) { track('choose_camp_type', { type: d.ctype }); S.ctypes = d.ctype === 'all' ? [] : togglePickIn(S.ctypes, d.ctype, CAMP_TYPES.map((x) => x[0])); S.campSel = null; return afterPick(t, 'ctype', `[data-ctype="${d.ctype}"]`); }
-  if (d.campweek) { track('choose_camp_week', { week: d.campweek }); S.campWeek = d.campweek; S.campDay = null; S.campSel = null; return renderCamps(); }
-  if (d.campday) { S.campDay = d.campday; S.campSel = null; return renderCamps(); }
-  if (d.campband) { const on = S.campSel !== d.campband; S.campSel = on ? d.campband : null; if (on) track('open_camp_block'); renderCamps(); if (on) requestAnimationFrame(() => $('#camplist')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); return; }
-  if (d.campclear !== undefined) { S.campSel = null; return renderCamps(); }
+  if (d.campweek) { track('choose_camp_week', { week: d.campweek }); S.campWeek = d.campweek; S.campSel = null; return renderCamps(); }
+  if (d.camp) { const on = S.campSel !== d.camp; S.campSel = on ? d.camp : null; if (on) track('open_camp'); return renderCamps(); }
   if (d.agegroup) { track('choose_age', { age: d.agegroup }); S.ages = d.agegroup === 'all' ? [] : togglePickIn(S.ages, d.agegroup, AGE_IDS); saveAges(); return afterPick(t, 'age', `[data-agegroup="${d.agegroup}"]`); }
   if (d.menudone !== undefined) { const k = S.open; closeMenu(); $(`[data-menu="${k}"]`)?.focus(); return; }
   if (d.locany !== undefined) return setLoc(null);
@@ -1059,27 +1057,33 @@ function datesText(dates) {
   }).join(', ');
 }
 const weekRangeText = (open) => datesText([open[0], open[open.length - 1]]).replace(', ', '–');
-function campCard(c) {
-  const col = campColor(c.type);
+/** The camp's details, opened under its row. */
+function campDetails(c) {
   const spots = c.openings === 0 ? '<span class="full">Full</span>' : c.openings != null && c.openings <= 5 ? `<span class="few">${c.openings} spot${c.openings === 1 ? '' : 's'} left</span>` : '';
-  const when = c.span ? `${datesText([c.span[0], c.span[1]]).replace(', ', '–')} · one sign-up` : datesText(c.dates);
+  const when = c.span ? `${datesText([c.span[0], c.span[1]]).replace(', ', '–')}, one sign-up` : datesText(c.dates);
   const area = c.districts.map((d) => districtById(d)?.name).filter(Boolean).join(' + ');
-  const name = c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)} ↗</a>` : esc(c.name);
-  return `<article class="campcard" style="--c:${col}"><div class="kind">${dot(col)}${esc(CT[c.type]?.[1] || 'Camp')}${spots ? ` · ${spots}` : ''}</div><h3>${name}</h3><p class="prov">${esc(c.provider)}</p>
-    <p class="meta">${esc(when)}${c.start_min != null ? ` · ${spanLabel(c.start_min, c.end_min)}` : c.hours && !/^see page$/i.test(c.hours) ? ` · ${esc(c.hours)}` : ''}</p>
-    <p class="meta">${esc(c.ages_text || (c.age_min != null ? `Ages ${c.age_min}–${c.age_max ?? '12+'}` : ''))}${c.price_text && !/^see page$/i.test(c.price_text) ? ` · ${esc(c.price_text)}` : ''}</p>
-    ${c.venue || area ? `<p class="where">${esc(c.venue)}${area && !c.venue.includes(area) ? `${c.venue ? ' · ' : ''}${esc(area)}` : ''}</p>` : ''}
-    ${c.from === 'listing' ? '<p class="fine">Check dates and prices on their site before you sign up.</p>' : ''}</article>`;
+  const bits = [when, c.start_min != null ? spanLabel(c.start_min, c.end_min) : c.hours && !/^see page$/i.test(c.hours) ? c.hours : '', c.ages_text || (c.age_min != null ? `Ages ${c.age_min}–${c.age_max ?? '12+'}` : ''), c.price_text && !/^see page$/i.test(c.price_text) ? c.price_text : ''].filter(Boolean);
+  return `<div class="campdetail"><p>${bits.map(esc).join(' · ')}${spots ? ` · ${spots}` : ''}</p>${c.venue || area ? `<p class="where">${esc(c.venue)}${area && !c.venue.includes(area) ? `${c.venue ? ' · ' : ''}${esc(area)}` : ''}</p>` : ''}${c.url ? `<a class="btn-ink campgo" href="${esc(c.url)}" target="_blank" rel="noopener">Details and sign-up ↗</a>` : ''}${c.from === 'listing' ? '<p class="fine">Check dates and prices on their site before you sign up.</p>' : ''}</div>`;
 }
-/** A calendar block: its hours, how many camps, and as many names as fit; a strip down its side in its camps' type colors. */
-function bandBlock(b, h0, px, roomy) {
-  const top = ((b.start - h0 * 60) / 60) * px, height = Math.max(((b.end - b.start) / 60) * px - 3, 26);
-  const order = CAMP_TYPES.map((t) => t[0]), types = b.camps.map((c) => c.type).sort((x, y) => order.indexOf(x) - order.indexOf(y)), n = b.camps.length;
-  const segs = types.map((t, i) => `${campColor(t)} ${(i / n) * 100}% ${((i + 1) / n) * 100}%`).join(',');
-  // Names only where the block is wide enough to read them; narrow blocks keep the hours and the count.
-  const names = !roomy ? [] : b.camps.slice(0, 8).map((c) => `<li style="--c:${campColor(c.type)}">${esc(c.provider.replace(/ \(.*\)$/, ''))}</li>`);
-  const on = S.campSel === b.key;
-  return `<button class="band${on ? ' on' : ''}" aria-pressed="${on}" data-campband="${b.key}" style="top:${top}px;height:${height}px;left:calc(${b.lane} * 100% / ${b.lanes});width:calc(100% / ${b.lanes} - 4px);--strip:linear-gradient(${segs})"><span class="bt">${roomy ? spanLabel(b.start, b.end) : `${hourLabel(b.start, false)}–${hourLabel(b.end, false)}`}</span><span class="bn">${n}${roomy ? ` camp${n === 1 ? '' : 's'}` : ''}</span>${names.length ? `<ul>${names.join('')}</ul>` : ''}</button>`;
+/**
+ * One row per camp (owner, Dec 2026: grouped blocks didn't look good): its name on the left, then a cell per weekday with
+ * a bar placed by its hours (the cell spans the calendar's hours, with light lines at 9, 12 and 3). Hours unknown: a dashed
+ * bar across the day. Rows are grouped by camp type, in menu order.
+ */
+// A bar's label as fits its length: "9am–3pm" (5+ hours), "9–12" (3+, on the hour), else none (the hours show on hover and in the details).
+const barLabel = (a, b) => (b - a >= 300 ? `<b>${spanLabel(a, b)}</b>` : b - a >= 180 && !(a % 60) && !(b % 60) ? `<b>${hourLabel(a, false)}–${hourLabel(b, false)}</b>` : '');
+function campRow(c, days, h0, h1, today) {
+  const span = (h1 - h0) * 60, col = campColor(c.type), open = S.campSel === c.id;
+  const cells = days.map((d) => {
+    if (d.closed) return '<div class="cc closed"></div>';
+    if (!c.dates.includes(d.date)) return `<div class="cc${d.date < today ? ' past' : ''}"></div>`;
+    const bar = c.start_min == null
+      ? '<i class="bar vary" title="Hours vary"></i>'
+      : `<i class="bar" title="${spanLabel(c.start_min, c.end_min)}" style="left:${((c.start_min - h0 * 60) / span) * 100}%;width:${((c.end_min - c.start_min) / span) * 100}%">${barLabel(c.start_min, c.end_min)}</i>`;
+    return `<div class="cc on${d.date < today ? ' past' : ''}">${bar}</div>`;
+  }).join('');
+  const full = c.openings === 0 ? ' <span class="full">Full</span>' : '';
+  return `<div class="camprow${open ? ' open' : ''}" style="--c:${col}${c.type === 'day' || c.type === 'stage' ? ';--t:#16181D' : ''}"><button class="cname" data-camp="${esc(c.id)}" aria-expanded="${open}"><b>${esc(c.name)}</b><span>${esc(c.provider)}${c.age_min != null ? ` · ${c.age_min}–${c.age_max ?? '12+'}` : ''}${full}</span></button><div class="cdays">${cells}</div>${open ? campDetails(c) : ''}</div>`;
 }
 function renderCamps() {
   if (!campsOn() || document.body.dataset.view !== 'camps') return;
@@ -1087,37 +1091,23 @@ function renderCamps() {
   if (!weeks.length) return;
   if (!weeks.some((w) => w.monday === S.campWeek)) S.campWeek = (weeks.find((w) => w.open[w.open.length - 1] >= today) || weeks[weeks.length - 1]).monday;
   const wk = weeks.find((w) => w.monday === S.campWeek);
-  if (!wk.open.includes(S.campDay)) S.campDay = wk.open.find((d) => d >= today) || wk.open[0];
-  const phone = compactLoc();
   const camps = shownCamps();
-  const cols = phone ? wk.days.filter((d) => d.date === S.campDay) : wk.days;
   const [h0, h1] = hourRange(DATA.camps.camps);
-  const px = phone ? 56 : 64;
-  const lay = Object.fromEntries(wk.days.map((d) => [d.date, d.closed ? { bands: [], untimed: [] } : dayBands(camps, d.date)]));
   const inWeek = (w) => camps.filter((c) => c.dates.some((d) => w.open.includes(d)));
   const tabs = weeks.map((w, i) => { const on = w.monday === wk.monday, n = inWeek(w).length; return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-campweek="${w.monday}"><b>Week ${i + 1}</b><span>${esc(weekRangeText(w.open))}</span><small>${n} camp${n === 1 ? '' : 's'}</small></button>`; }).join('');
-  const dayHead = (d) => `<div class="calday${d.date === today ? ' today' : ''}${d.closed ? ' closed' : ''}"><b>${fmtDay(d.date, { weekday: 'short' })}</b> <span>${fmtDay(d.date, { day: 'numeric' })}</span>${d.date === today ? '<small>Today</small>' : ''}</div>`;
-  const chips = phone ? `<div class="campdays" role="group" aria-label="Day">${wk.days.map((d) => { const n = (lay[d.date].bands.reduce((a, b) => a + b.camps.length, 0) + lay[d.date].untimed.length); return `<button class="${d.date === S.campDay ? 'on' : ''}" aria-pressed="${d.date === S.campDay}" data-campday="${d.date}"${d.closed ? ' disabled' : ''}><b>${fmtDay(d.date, { weekday: 'short' })}</b><span>${fmtDay(d.date, { day: 'numeric' })}</span><small>${d.closed ? 'Closed' : n}</small></button>`; }).join('')}</div>` : '';
-  const anyVary = cols.some((d) => lay[d.date].untimed.length);
-  const vary = anyVary ? `<div class="calrow calvary"><div class="gut">Hours vary</div>${cols.map((d) => { const u = lay[d.date].untimed, key = `${d.date}|vary`; return `<div class="calcell">${u.length ? `<button class="band vary${S.campSel === key ? ' on' : ''}" aria-pressed="${S.campSel === key}" data-campband="${key}"><span class="bn">${u.length} camp${u.length === 1 ? '' : 's'}</span></button>` : ''}</div>`; }).join('')}</div>` : '';
-  const hours = []; for (let h = h0; h < h1; h++) hours.push(`<span style="top:${(h - h0) * px}px">${hourLabel(h * 60)}</span>`);
-  const body = `<div class="calrow calbody" style="height:${(h1 - h0) * px}px;--px:${px}px"><div class="gut">${hours.join('')}</div>${cols.map((d) => `<div class="calcol${d.date < today ? ' past' : ''}${d.closed ? ' closed' : ''}">${d.closed ? `<span class="closedlbl">${esc(d.closed)}</span>` : lay[d.date].bands.map((b) => bandBlock(b, h0, px, b.lanes <= (phone ? 3 : 2))).join('')}</div>`).join('')}</div>`;
-  const cal = `<div class="cal" style="--cols:${cols.length}"><div class="calrow calhead"><div class="gut"></div>${cols.map(dayHead).join('')}</div>${vary}${body}</div>`;
-  // The list under the calendar: a picked block's camps, else the day's (phones) or the week's.
-  let list, title;
-  if (S.campSel) {
-    const [date, a, b] = S.campSel.split('|');
-    list = a === 'vary' ? lay[date]?.untimed || [] : (lay[date]?.bands.find((x) => x.key === S.campSel)?.camps || []);
-    title = `${fmtDay(date, { weekday: 'long', month: 'short', day: 'numeric' })} · ${a === 'vary' ? 'hours vary' : spanLabel(+a, +b)}`;
-  } else if (phone) { list = camps.filter((c) => c.dates.includes(S.campDay)); title = fmtDay(S.campDay, { weekday: 'long', month: 'short', day: 'numeric' }); }
-  else { list = inWeek(wk); title = `Week ${weeks.indexOf(wk) + 1} · ${weekRangeText(wk.open)}`; }
-  list = [...list].sort((x, y) => (x.start_min ?? 9999) - (y.start_min ?? 9999) || x.provider.localeCompare(y.provider));
-  const empty = !camps.length ? `<div class="empty"><h3>No ${esc(ctypePhrase().toLowerCase())} for that pick yet.</h3><div class="empty-actions">${S.ctypes.length ? '<button class="btn-ink" data-ctype="all">See all camps</button>' : ''}${S.loc ? '<button class="textbtn" data-locany>See anywhere in Portland</button>' : ''}</div></div>` : '';
+  // Hour lines at 9am, noon and 3pm, the times camps start and end.
+  const ticks = [9, 12, 15].filter((h) => h > h0 && h < h1).map((h) => `${((h - h0) / (h1 - h0)) * 100}%`);
+  const tickCss = ticks.map((p) => `linear-gradient(var(--hair),var(--hair)) ${p} 0/1px 100% no-repeat`).join(',');
+  const head = `<div class="camprow camphead"><div class="cname"></div><div class="cdays">${wk.days.map((d) => `<div class="cc${d.date === today ? ' today' : ''}${d.closed ? ' closed' : ''}"><b>${fmtDay(d.date, { weekday: 'short' })} ${fmtDay(d.date, { day: 'numeric' })}</b>${d.closed ? `<small>${esc(d.closed)}</small>` : `<small class="hrs">${[9, 12, 15].filter((h) => h > h0 && h < h1).map((h) => `<span style="left:${((h - h0) / (h1 - h0)) * 100}%">${hourLabel(h * 60, false)}</span>`).join('')}</small>`}</div>`).join('')}</div></div>`;
+  const list = inWeek(wk).sort((x, y) => (x.start_min ?? 9999) - (y.start_min ?? 9999) || x.provider.localeCompare(y.provider));
+  const groups = CAMP_TYPES.map((t) => [t, list.filter((c) => c.type === t[0])]).filter(([, cs]) => cs.length);
+  const rows = groups.map(([t, cs]) => `<div class="camptype" style="--c:${t[3]}"><i></i>${esc(t[1])}<span>${cs.length}</span></div>${cs.map((c) => campRow(c, wk.days, h0, h1, today)).join('')}`).join('');
   const first = weeks[0].open[0], last = weeks[weeks.length - 1].open.slice(-1)[0];
   const closedNames = Object.entries(Array.isArray(season.closed_days) ? {} : season.closed_days || {}).map(([d, nm]) => `${nm} (${fmtDay(d, { month: 'short', day: 'numeric' })})`);
-  $('#camps-inner').innerHTML = `<p class="campnote">${esc(season.name.replace(/\s*\d{4}$/, ''))}: ${fmtDay(first, { month: 'short', day: 'numeric' })} to ${fmtDay(last, { month: 'short', day: 'numeric' })}${closedNames.length ? `, closed ${esc(joinList(closedNames).replace(' + ', ' and '))}` : ''}. ${phone ? 'Tap' : 'Click'} a block to see its camps.</p>
-    <div class="campweeks" role="group" aria-label="Week">${tabs}</div>${chips}${empty || cal}
-    <div id="camplist" class="camplist"><div class="camplisthead"><h2>${esc(title)}</h2><span>${list.length} camp${list.length === 1 ? '' : 's'}</span>${S.campSel ? '<button class="textbtn" data-campclear>Show all</button>' : ''}</div><div class="campcards">${list.map(campCard).join('')}</div></div>`;
+  const empty = `<div class="empty"><h3>No ${esc(ctypePhrase().toLowerCase())} for that pick ${camps.length ? 'this week' : 'yet'}.</h3><div class="empty-actions">${S.ctypes.length ? '<button class="btn-ink" data-ctype="all">See all camps</button>' : ''}${S.loc ? '<button class="textbtn" data-locany>See anywhere in Portland</button>' : ''}</div></div>`;
+  $('#camps-inner').innerHTML = `<p class="campnote">${esc(season.name.replace(/\s*\d{4}$/, ''))}: ${fmtDay(first, { month: 'short', day: 'numeric' })} to ${fmtDay(last, { month: 'short', day: 'numeric' })}${closedNames.length ? `, closed ${esc(joinList(closedNames).replace(' + ', ' and '))}` : ''}. Bars show each camp's hours, ${hourLabel(h0 * 60)} to ${hourLabel(h1 * 60)}; ${compactLoc() ? 'tap' : 'click'} a camp for details.</p>
+    <div class="campweeks" role="group" aria-label="Week">${tabs}</div>
+    ${list.length ? `<div class="campgrid" style="--ticks:${tickCss}">${head}${rows}</div>` : empty}`;
 }
 
 /** Events and Places are two views, switched by the toggle in the header (#events / #places, so links and Back work). */
