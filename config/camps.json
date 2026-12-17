@@ -807,6 +807,23 @@
         "tigard"
       ],
       "notes": "The listing links the summer camp sign-up page. From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "ncprd-winter-2026",
+      "season": "winter-2026",
+      "provider": "North Clackamas Parks & Recreation District (NCPRD)",
+      "name": "Winter Break Camps",
+      "url": "https://ncprd.com/winter-break-camp",
+      "kind": "camp",
+      "sessions": [],
+      "ages_text": "See page",
+      "hours": "See page",
+      "price_text": "See page",
+      "venue": "Milwaukie Community Center, 5440 SE Kellogg Creek Dr",
+      "districts": [
+        "sellwood-milwaukie"
+      ],
+      "notes": "Dates not confirmed. Listed in PDX Parent's winter break roundup (last season: junior engineers camp at Milwaukie Community Center). NCPRD's 2026-27 Winter & Spring Discovery Guide opened winter registration Dec 1 (residents) and Dec 8; check its Winter Break Camps catalog tab."
     }
   ],
   "lead_pages": [
