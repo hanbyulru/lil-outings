@@ -824,6 +824,54 @@
         "sellwood-milwaukie"
       ],
       "notes": "Dates not confirmed. Listed in PDX Parent's winter break roundup (last season: junior engineers camp at Milwaukie Community Center). NCPRD's 2026-27 Winter & Spring Discovery Guide opened winter registration Dec 1 (residents) and Dec 8; check its Winter Break Camps catalog tab."
+    },
+    {
+      "id": "goldfish-sherwood-spring-2027",
+      "season": "spring-2027",
+      "provider": "Goldfish Swim School Sherwood",
+      "name": "Spring Break Jump Start Clinics",
+      "url": "https://goldfishswimschool.com/sherwood/programs/jump-start-clinics/",
+      "place": "seed-goldfish-sherwood",
+      "kind": "swim",
+      "sessions": [],
+      "ages_text": "See page",
+      "hours": "30-minute lessons, 4-5 days in a row",
+      "price_text": "See page",
+      "venue": "Goldfish Swim School, 21558 SW Langer Farms Pkwy, Sherwood",
+      "districts": [],
+      "notes": "Dates not posted yet: Goldfish says clinics run over summer and select school breaks, and its pages for this location don't list spring 2027 dates. Not open to bots (Cloudflare), so the page check will say blocked; check by hand."
+    },
+    {
+      "id": "goldfish-west-linn-spring-2027",
+      "season": "spring-2027",
+      "provider": "Goldfish Swim School West Linn",
+      "name": "Spring Break Jump Start Clinics",
+      "url": "https://goldfishswimschool.com/west-linn/programs/jump-start-clinics/",
+      "place": "seed-goldfish-westlinn",
+      "kind": "swim",
+      "sessions": [],
+      "ages_text": "See page",
+      "hours": "30-minute lessons, 4-5 days in a row",
+      "price_text": "See page",
+      "venue": "Goldfish Swim School, 2070 8th Ave, West Linn",
+      "districts": [],
+      "notes": "Dates not posted yet: Goldfish says clinics run over summer and select school breaks, and its pages for this location don't list spring 2027 dates. Not open to bots (Cloudflare), so the page check will say blocked; check by hand."
+    },
+    {
+      "id": "goldfish-vancouver-spring-2027",
+      "season": "spring-2027",
+      "provider": "Goldfish Swim School Vancouver",
+      "name": "Spring Break Jump Start Clinics",
+      "url": "https://goldfishswimschool.com/vancouver/programs/jump-start-clinics/",
+      "place": "seed-goldfish-vancouver",
+      "kind": "swim",
+      "sessions": [],
+      "ages_text": "See page",
+      "hours": "30-minute lessons, 4-5 days in a row",
+      "price_text": "See page",
+      "venue": "Goldfish Swim School, 8700 NE Vancouver Mall Dr, Vancouver, WA",
+      "districts": [],
+      "notes": "Dates not posted yet: Goldfish says clinics run over summer and select school breaks, and its pages for this location don't list spring 2027 dates. Not open to bots (Cloudflare), so the page check will say blocked; check by hand. Vancouver-area schools may take spring break on a different week than Portland."
     }
   ],
   "lead_pages": [
