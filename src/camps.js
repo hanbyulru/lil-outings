@@ -151,7 +151,7 @@ export async function buildCamps({ configPath = 'config/camps.json', classes = [
   const camps = [...fromClasses, ...fromSources, ...curated];
 
   // Camp directories: providers they list that we don't have yet.
-  const knownNames = [...camps.flatMap((c) => [c.provider, c.name, c.venue]), ...places.map((p) => p.name), ...(cfg.sources || []).flatMap((s) => (s.locations || []).map((l) => l.name))];
+  const knownNames = [...camps.flatMap((c) => [c.provider, c.name, c.venue]), ...places.map((p) => p.name), ...(cfg.ignore_leads || []), ...(cfg.sources || []).flatMap((s) => (s.locations || []).map((l) => l.name))];
   const leadPages = [];
   for (const lp of cfg.lead_pages || []) {
     if (lp.parse !== 'directory' || offline) { leadPages.push({ ...lp, leads: null }); continue; }

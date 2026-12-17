@@ -264,6 +264,549 @@
       "venue": "OMEGA Gymnastics",
       "districts": [],
       "notes": "Listed as open for winter break on projectkids.io; dates not confirmed."
+    },
+    {
+      "id": "code-ninjas-hillsboro-winter-2026",
+      "season": "winter-2026",
+      "provider": "Code Ninjas Hillsboro",
+      "name": "Winter STEM day camps (JR 5-7, 8-14)",
+      "url": "https://www.codeninjas.com/or-hillsboro/camps",
+      "kind": "science",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-21"
+        },
+        {
+          "start": "2026-12-22",
+          "end": "2026-12-22"
+        },
+        {
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-28"
+        },
+        {
+          "start": "2026-12-29",
+          "end": "2026-12-29"
+        },
+        {
+          "start": "2026-12-30",
+          "end": "2026-12-30"
+        }
+      ],
+      "ages_text": "Ages 5-7 (JR) and 8-14",
+      "age_min": 5,
+      "age_max": 14,
+      "hours": "9:00 AM to 3:00 PM",
+      "price_text": "$119 a day; all six days $714",
+      "venue": "Code Ninjas Hillsboro",
+      "districts": [
+        "hillsboro-far-west"
+      ],
+      "notes": "Several days were already full on the listing. From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "balance-soccer-winter-2026",
+      "season": "winter-2026",
+      "provider": "Balance Soccer",
+      "name": "Winter Break Camp",
+      "url": "http://www.balancesoccer.com/",
+      "kind": "sports",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-21"
+        }
+      ],
+      "ages_text": "Ages 7-16",
+      "age_min": 7,
+      "age_max": 12,
+      "hours": "9:00 AM to 1:00 PM",
+      "price_text": "$75",
+      "venue": "Hazelia Park, Lake Oswego",
+      "districts": [
+        "lake-oswego"
+      ],
+      "notes": "From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "camp-alegria-winter-2026",
+      "season": "winter-2026",
+      "provider": "Camp Alegría PDX",
+      "name": "Winter Camp (Spanish immersion)",
+      "url": "https://campalegriapdx.com/signup",
+      "kind": "camp",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-24"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-31"
+        }
+      ],
+      "ages_text": "Ages 5-12",
+      "age_min": 5,
+      "age_max": 12,
+      "hours": "8:15 AM to 3:30 PM (care 7:45 AM-5:30 PM; noon close Dec 24 and 31)",
+      "price_text": "$89 a day",
+      "venue": "Camp Alegría Hillsboro campus, 770 NE Rogahn St",
+      "districts": [
+        "hillsboro-far-west"
+      ],
+      "notes": "Book one day or the whole break. From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "thprd-conestoga-winter-2026",
+      "season": "winter-2026",
+      "provider": "THPRD Conestoga Recreation & Aquatic Center",
+      "name": "THRIVE Winter Break Camp",
+      "url": "https://www.thprd.org/portal/",
+      "kind": "camp",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-21"
+        },
+        {
+          "start": "2026-12-22",
+          "end": "2026-12-22"
+        },
+        {
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-28"
+        }
+      ],
+      "ages_text": "Ages 5-12",
+      "age_min": 5,
+      "age_max": 12,
+      "hours": "See page",
+      "price_text": "$55-$70 a day",
+      "venue": "Conestoga Recreation & Aquatic Center, 9985 SW 125th Ave, Beaverton",
+      "districts": [
+        "tigard"
+      ],
+      "notes": "From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "thprd-garden-home-winter-2026",
+      "season": "winter-2026",
+      "provider": "THPRD Garden Home Recreation Center",
+      "name": "Winter Break Camp",
+      "url": "https://www.thprd.org/portal/",
+      "kind": "camp",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-21"
+        },
+        {
+          "start": "2026-12-22",
+          "end": "2026-12-22"
+        },
+        {
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-28"
+        },
+        {
+          "start": "2026-12-29",
+          "end": "2026-12-29"
+        },
+        {
+          "start": "2026-12-30",
+          "end": "2026-12-30"
+        }
+      ],
+      "ages_text": "Ages 6-10",
+      "age_min": 6,
+      "age_max": 10,
+      "hours": "See page",
+      "price_text": "$65 a day",
+      "venue": "Garden Home Recreation Center, 7475 SW Oleson Rd",
+      "districts": [
+        "tigard"
+      ],
+      "notes": "Also \"Seasons Greetings\" art days Dec 28-30 (ages 6-9). From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "echo-theater-winter-2026",
+      "season": "winter-2026",
+      "provider": "Echo Theater Company",
+      "name": "Winter Break Circus Theater Camp",
+      "url": "https://echotheaterpdx.uplifterinc.com/pages/camps-and-workshops/camps/",
+      "kind": "theater",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-23"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-31"
+        }
+      ],
+      "ages_text": "Ages 6-12",
+      "age_min": 6,
+      "age_max": 12,
+      "hours": "9:00 AM to 3:00 PM",
+      "price_text": "$240-$550 a week",
+      "venue": "Echo Theater, 1515 SE 37th Ave",
+      "districts": [
+        "inner-se"
+      ],
+      "notes": "From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "everybody-dance-winter-2026",
+      "season": "winter-2026",
+      "provider": "Everybody Dance Project",
+      "name": "K-Pop Camp; Kawaii Cool Camp",
+      "url": "https://everybodydanceproject.com/summer-camps",
+      "kind": "dance",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-23"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-31"
+        }
+      ],
+      "ages_text": "Ages 3-8",
+      "age_min": 3,
+      "age_max": 8,
+      "hours": "See page",
+      "price_text": "$75-$315",
+      "venue": "Genesis Project Church, 3132 SE 67th Ave",
+      "districts": [
+        "inner-se"
+      ],
+      "notes": "From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "jordan-kent-winter-2026",
+      "season": "winter-2026",
+      "provider": "Jordan Kent's Just Kids Skill Camps",
+      "name": "Winter Clinics (Camas, Happy Valley)",
+      "url": "https://jordankentcamps.com/",
+      "kind": "sports",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-23"
+        }
+      ],
+      "ages_text": "Ages 6-12",
+      "age_min": 6,
+      "age_max": 12,
+      "hours": "9:00 AM to 3:00 PM",
+      "price_text": "$169-$250",
+      "venue": "Liberty Middle School, Camas; Dalzell Community Gym, Happy Valley (Dec 21-22)",
+      "districts": [
+        "east-vancouver-camas",
+        "happy-valley-clackamas"
+      ],
+      "notes": "Two locations; Happy Valley runs Dec 21-22 only. From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "mjcc-winter-2026",
+      "season": "winter-2026",
+      "provider": "Mittleman Jewish Community Center (MJCC)",
+      "name": "Vacation Day Camp",
+      "url": "https://www.oregonjcc.org/fs/pages/277",
+      "kind": "camp",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-21"
+        },
+        {
+          "start": "2026-12-22",
+          "end": "2026-12-22"
+        },
+        {
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-28"
+        },
+        {
+          "start": "2026-12-29",
+          "end": "2026-12-29"
+        },
+        {
+          "start": "2026-12-30",
+          "end": "2026-12-30"
+        }
+      ],
+      "ages_text": "Ages 3-12 (potty-trained)",
+      "age_min": 3,
+      "age_max": 12,
+      "hours": "8:30 AM to 5:30 PM",
+      "price_text": "$120-$125 a day; members $100",
+      "venue": "MJCC, 6651 SW Capitol Hwy",
+      "districts": [
+        "sw-portland"
+      ],
+      "notes": "Register a week ahead (MJCC rule). From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "timbers-thorns-winter-2026",
+      "season": "winter-2026",
+      "provider": "Portland Timbers & Thorns",
+      "name": "Winter soccer camps (recreational, technical, goalkeeper/striker)",
+      "url": "https://www.timbers.com/camps/",
+      "kind": "sports",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-23"
+        }
+      ],
+      "ages_text": "Ages 3-18",
+      "age_min": 3,
+      "age_max": 12,
+      "hours": "9:00 AM to 3:00 PM",
+      "price_text": "$175-$499",
+      "venue": "Providence Park; The Plex",
+      "districts": [
+        "downtown-pearl"
+      ],
+      "notes": "From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "rose-city-chess-winter-2026",
+      "season": "winter-2026",
+      "provider": "Rose City Chess",
+      "name": "Winter Break Chess Camps",
+      "url": "https://www.rosecitychess.com/shop/p/chesscamp",
+      "kind": "other",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-23"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-31"
+        }
+      ],
+      "ages_text": "Ages 7-13",
+      "age_min": 7,
+      "age_max": 12,
+      "hours": "9:00 AM to 4:00 PM",
+      "price_text": "$229 (Dec 21-23), $299 (Dec 28-31)",
+      "venue": "See page (one Dec 28-31 camp at St. Luke's)",
+      "districts": [],
+      "notes": "From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "school-of-rock-winter-2026",
+      "season": "winter-2026",
+      "provider": "School of Rock Portland",
+      "name": "Rock 101 (ages 7-12); 90s Rock (ages 8-17)",
+      "url": "https://www.schoolofrock.com/locations/portland/music-camps",
+      "kind": "music",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-23"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-30"
+        }
+      ],
+      "ages_text": "Ages 7-12 (Rock 101), 8-17 (90s Rock)",
+      "age_min": 7,
+      "age_max": 12,
+      "hours": "9:00 AM to 3:00 PM",
+      "price_text": "$349-$499",
+      "venue": "School of Rock Portland",
+      "districts": [],
+      "notes": "From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "skate-like-a-girl-winter-2026",
+      "season": "winter-2026",
+      "provider": "Skate Like A Girl Portland",
+      "name": "Winter Break Skate Camp",
+      "url": "https://www.skatelikeagirl.com/pdx.html",
+      "kind": "sports",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-24"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-31"
+        }
+      ],
+      "ages_text": "Ages 6-16",
+      "age_min": 6,
+      "age_max": 12,
+      "hours": "9:00 AM to 4:00 PM",
+      "price_text": "$200 a week",
+      "venue": "Skateparks around Portland",
+      "districts": [],
+      "notes": "Week 1 full and week 2 waitlist on the listing. From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "we-play-leaven-winter-2026",
+      "season": "winter-2026",
+      "provider": "We Play Portland",
+      "name": "Full Day Camp (Leaven Community Center)",
+      "url": "https://www.weplayportland.com/day-camp-sign-ups",
+      "kind": "camp",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-21"
+        },
+        {
+          "start": "2026-12-22",
+          "end": "2026-12-22"
+        },
+        {
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-28"
+        },
+        {
+          "start": "2026-12-29",
+          "end": "2026-12-29"
+        },
+        {
+          "start": "2026-12-30",
+          "end": "2026-12-30"
+        }
+      ],
+      "ages_text": "Grades K-5",
+      "age_min": 5,
+      "age_max": 11,
+      "hours": "Full day",
+      "price_text": "$60 a day",
+      "venue": "Leaven Community Center, 5431 NE 20th Ave",
+      "districts": [
+        "inner-ne"
+      ],
+      "notes": "From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "we-play-st-mikes-winter-2026",
+      "season": "winter-2026",
+      "provider": "We Play Portland",
+      "name": "Full Day Camp (St. Mike's Lutheran)",
+      "url": "https://www.weplayportland.com/day-camp-sign-ups",
+      "kind": "camp",
+      "sessions": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-21"
+        },
+        {
+          "start": "2026-12-22",
+          "end": "2026-12-22"
+        },
+        {
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        },
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-28"
+        },
+        {
+          "start": "2026-12-29",
+          "end": "2026-12-29"
+        },
+        {
+          "start": "2026-12-30",
+          "end": "2026-12-30"
+        }
+      ],
+      "ages_text": "Grades K-5",
+      "age_min": 5,
+      "age_max": 11,
+      "hours": "Full day",
+      "price_text": "$60 a day",
+      "venue": "St. Mike's Lutheran Church, 6700 NE 29th Ave",
+      "districts": [
+        "inner-ne"
+      ],
+      "notes": "From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "my-gym-sw-winter-2026",
+      "season": "winter-2026",
+      "provider": "My Gym SW Portland",
+      "name": "No School Camp",
+      "url": "https://www.mygym.com/swportland/camp",
+      "kind": "sports",
+      "sessions": [
+        {
+          "start": "2026-12-22",
+          "end": "2026-12-22"
+        },
+        {
+          "start": "2026-12-23",
+          "end": "2026-12-23"
+        }
+      ],
+      "ages_text": "Ages 3-10",
+      "age_min": 3,
+      "age_max": 10,
+      "hours": "9:00 AM to 12:00 PM",
+      "price_text": "$40-$45",
+      "venue": "My Gym, 10160 SW Nimbus Ave, Tigard",
+      "districts": [
+        "tigard"
+      ],
+      "notes": "From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
+    },
+    {
+      "id": "nw-fencing-winter-2026",
+      "season": "winter-2026",
+      "provider": "Northwest Fencing Center",
+      "name": "Winter Camp",
+      "url": "https://evergreen.humanitru.com/web/campaigns/northwest-fencing-center~2026-youth-beginner-summer-camps",
+      "kind": "sports",
+      "sessions": [
+        {
+          "start": "2026-12-28",
+          "end": "2026-12-31"
+        }
+      ],
+      "ages_text": "Ages 7-12",
+      "age_min": 7,
+      "age_max": 12,
+      "hours": "9:00 AM to 4:00 PM",
+      "price_text": "$325",
+      "venue": "Northwest Fencing Center, 11117 SW Greenburg Rd, Tigard",
+      "districts": [
+        "tigard"
+      ],
+      "notes": "The listing links the summer camp sign-up page. From the ProjectKids listing (Dec 2026); confirm dates and prices on the provider page."
     }
   ],
   "lead_pages": [
@@ -286,6 +829,11 @@
     }
   ],
   "ignore_places": [],
+  "ignore_leads": [
+    "Breakthrough Basketball Camps & Training",
+    "Sunnyside Environmental School",
+    "Tinker Camp"
+  ],
   "sources": [
     {
       "id": "little_gym",
