@@ -51,7 +51,8 @@ const holidayMode = () => holidaysLive() && S.whats.length === 1 && S.whats[0] =
  *  Places when the Holidays kind is open. */
 function applyTheme() {
   const v = document.body.dataset.view;
-  document.body.classList.toggle('holimode', holidaysLive() && (v === 'places' ? S.explore === 'holidays' : holidayMode()));
+  // Never on Camps (owner, Dec 2026): camps keep the everyday look whatever is picked on Events.
+  document.body.classList.toggle('holimode', holidaysLive() && v !== 'camps' && (v === 'places' ? S.explore === 'holidays' : holidayMode()));
 }
 // "What" and "who" are multi-select (owner, Nov 2026): S.whats / S.ages hold the picks in menu order; empty = everything.
 const joinList = (xs) => (xs.length < 3 ? xs.join(' + ') : `${xs.slice(0, -1).join(', ')} + ${xs[xs.length - 1]}`);
