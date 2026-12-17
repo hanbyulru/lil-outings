@@ -3,7 +3,7 @@ import { seedInterestRules } from './adapters/manual.js';
 import { runSummary, recordRun } from './runlog.js';
 import { checkCurated } from './curated.js';
 import { findPlaceLeads } from './leads.js';
-import { buildCamps } from './camps.js';
+import { buildCamps, publicCamps } from './camps.js';
 import { venueQuery } from './adapters/activenet.js';
 import { EVENT_ADAPTERS, PLACE_ADAPTERS, PROGRAM_ADAPTERS, CLASS_ADAPTERS } from './adapters/index.js';
 import { normalizeEvent, withinHorizon, normalizeVenueKey, guessVenue } from './normalize.js';
@@ -248,6 +248,8 @@ export async function refresh({ offline = false, now = new Date(), useLLM = true
   writeFileSync(`${outDir}/classes.json`, JSON.stringify(classes));
   writeFileSync(`${outDir}/place_leads.json`, JSON.stringify(placeLeads, null, 1));
   writeFileSync(`${outDir}/camps.json`, JSON.stringify(camps));
+  // The site's Camps page (owner, Dec 2026): the coming break's dated camps, without the admin-only checks and notes.
+  writeFileSync(`${outDir}/camps.public.json`, JSON.stringify(publicCamps(camps, today, (id) => { const p = seedPlaces.find((x) => x.id === id); return p ? { lat: p.lat, lon: p.lon } : null; })));
   writeFileSync(`${outDir}/class_providers.json`, JSON.stringify(classProviders.map(({ id, name, kind, explore, address, url, lat, lon, chain, note }) => ({ id, name, kind, explore, address, url, lat, lon, chain: chain || null, note: note || '' })), null, 1));
   log(`published ${kept.length} events, ${programs.length} programs, ${places.length} places -> ${outDir}`);
   return { events: kept, places, programs, meta };

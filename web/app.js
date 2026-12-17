@@ -1,6 +1,7 @@
 import { googleCalendarUrl, icsText } from './calendar.js';
 import { filterEvents, filterPlaces, filterPrograms, whenRange, isFriday, isSaturday, isSunday, markSeries, collapseSeries } from './query.js';
 import { initMap, showPins } from './map.js';
+import { campWeeks, dayBands, hourRange, spanLabel, hourLabel } from './camps.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -108,7 +109,7 @@ const INK = '#16181D'; // headline underline once a menu is changed from its def
 let MAP = 'loading'; // 'loading' | true (real basemap) | false (illustrative fallback)
 let mapItems = [];
 let mapSel = null;
-const S = { expanded: new Set() /* event ids whose description is opened */, whats: [], when: 'today', ages: [], open: null /* 'what' | 'age' | 'when' | 'loc' */, loc: null /* null | {region} | {district} | {picks: [{district}]} */, explore: 'indoor_play', showN: 24, sel: null, showMap: false };
+const S = { ctypes: [] /* camp types picked on the Camps page */, campWeek: null, campDay: null, campSel: null, expanded: new Set() /* event ids whose description is opened */, whats: [], when: 'today', ages: [], open: null /* 'what' | 'age' | 'when' | 'loc' */, loc: null /* null | {region} | {district} | {picks: [{district}]} */, explore: 'indoor_play', showN: 24, sel: null, showMap: false };
 
 function loadLoc() {
   try {
@@ -185,7 +186,7 @@ function toggleRegion(id) {
 }
 function setDistricts(ids, focusSel) {
   const scroll = $('.locmenu')?.scrollTop ?? 0; // phones: the menu is a scrolling sheet; keep its place between taps
-  S.loc = locFromDistricts(ids); S.sel = null; S.showN = 24; saveLoc(); renderHeadline(); renderToday(); renderMore();
+  S.loc = locFromDistricts(ids); S.sel = null; S.showN = 24; S.campSel = null; saveLoc(); renderHeadline(); renderToday(); renderMore(); renderCamps();
   if ($('.locmenu')) $('.locmenu').scrollTop = scroll;
   if (focusSel) $(`.locmenu ${focusSel}`)?.focus({ preventScroll: true });
 }
@@ -213,8 +214,8 @@ const widerLoc = (loc) => (loc?.picks ? { region: regionOfLoc(loc).id } : loc?.p
 async function load() {
   if (window.__DATA__) return window.__DATA__;
   const j = (p) => fetch(p).then((r) => r.json());
-  const [events, places, programs, meta, geo] = await Promise.all([j('data/events.json'), j('data/places.json'), j('data/programs.json'), j('data/meta.json'), j('data/geo.json')]);
-  return { events, places, programs, meta, geo };
+  const [events, places, programs, meta, geo, camps] = await Promise.all([j('data/events.json'), j('data/places.json'), j('data/programs.json'), j('data/meta.json'), j('data/geo.json'), j('data/camps.json').catch(() => null)]);
+  return { events, places, programs, meta, geo, camps: camps || { season: null, camps: [] } };
 }
 
 /** The visitor's date and time in Portland. Demo data is pinned to the day it was generated. */
@@ -501,14 +502,22 @@ function renderHeadline() {
   // (Thanksgiving week: fall colors; Holidays: silver and gold; owner, Nov 2026).
   const strip = holidayMode() || S.when === 'upcoming' ? 'festive' : cur[3] === 'autumn' ? 'autumn' : 'mosaic';
   const onPlaces = document.body.dataset.view === 'places'; // one location menu, shown under whichever headline is visible
-  const locTrigger = `<span class="whenwrap locwrap">${trigger('loc', locPhrase(S.loc, compactLoc()), S.open === 'loc', S.loc ? strip : null)}${onPlaces ? '' : locMenu}</span>`;
+  const onCamps = document.body.dataset.view === 'camps', onEvents = !onPlaces && !onCamps;
+  const locTrigger = `<span class="whenwrap locwrap">${trigger('loc', locPhrase(S.loc, compactLoc()), S.open === 'loc', S.loc ? strip : null)}${onEvents ? locMenu : ''}</span>`;
   $('#placeshead').innerHTML = `<span class="filler">Somewhere good to go in</span> <span class="whenwrap locwrap">${trigger('loc', locPhrase(S.loc, compactLoc()), S.open === 'loc', S.loc ? strip : null)}${onPlaces ? locMenu : ''}</span>`;
   const wp = whatPhrase(), ws = pickedWhats();
   const whatLook = !ws.length ? null : ws.length > 1 ? strip : ws[0][0] === 'holidays' ? 'festive' : ws[0][4] ? COLORS[ws[0][4]] : INK; // one interest keeps its color (owner)
   const hint = S.hint && !S.open ? `<span class="menuhint" aria-hidden="true">${hintText()}</span>` : '';
-  $('#headline').innerHTML = `<span class="whenwrap whatwrap">${hint}${trigger('what', wp.text, S.open === 'what', whatLook)}${whatMenu}</span> <span class="filler">${esc(wp.after)} with a</span> <span class="whenwrap">${trigger('age', agePhrase(), S.open === 'age', S.ages.length ? strip : null)}${ageMenu}</span> <span class="whenwrap">${trigger('when', cur[1], S.open === 'when', strip)}${whenMenu}</span> <span class="filler">in</span> ${locTrigger}`;
+  $('#headline').innerHTML = `<span class="whenwrap whatwrap">${hint}${trigger('what', wp.text, S.open === 'what', whatLook)}${whatMenu}</span> <span class="filler">${esc(wp.after)} with a</span> <span class="whenwrap">${trigger('age', agePhrase(), S.open === 'age', S.ages.length ? strip : null)}${onEvents ? ageMenu : ''}</span> <span class="whenwrap">${trigger('when', cur[1], S.open === 'when', strip)}${whenMenu}</span> <span class="filler">in</span> ${locTrigger}`;
+  // Camps (owner, Dec 2026): "[Winter camps▾] for a [Small person▾] in [Portland▾]"; the first menu picks camp types.
+  if (campsOn()) {
+    const types = campTypesPresent(), onCt = (v) => (v === 'all' ? !S.ctypes.length : S.ctypes.includes(v));
+    const ctMenu = S.open === 'ctype' ? `<span class="whenmenu whatmenu menu" role="menu"><button role="menuitemcheckbox" aria-checked="${onCt('all')}" class="${onCt('all') ? 'on' : ''}" data-ctype="all"><span><i class="swatch all"></i>All camps</span></button>${types.map(([v, label, , col]) => `<button role="menuitemcheckbox" aria-checked="${onCt(v)}" class="${onCt(v) ? 'on' : ''}" data-ctype="${v}"><span><i class="swatch" style="background:${col}"></i>${esc(label)}</span><small>${DATA.camps.camps.filter((c) => c.type === v).length}</small></button>`).join('')}${done}</span>` : '';
+    const ctLook = !S.ctypes.length ? null : S.ctypes.length > 1 ? 'mosaic' : campColor(S.ctypes[0]);
+    $('#campshead').innerHTML = `<span class="whenwrap whatwrap">${trigger('ctype', ctypePhrase(), S.open === 'ctype', ctLook)}${ctMenu}</span> <span class="filler">for a</span> <span class="whenwrap">${trigger('age', agePhrase(), S.open === 'age', S.ages.length ? 'mosaic' : null)}${onCamps ? ageMenu : ''}</span> <span class="filler">in</span> <span class="whenwrap locwrap">${trigger('loc', locPhrase(S.loc, compactLoc()), S.open === 'loc', S.loc ? 'mosaic' : null)}${onCamps ? locMenu : ''}</span>`;
+  }
   // Keep an open menu on screen (the phrase can sit near either edge).
-  const m = $(`${onPlaces ? '#placeshead' : '#headline'} .menu`);
+  const m = $(`${headSel()} .menu`);
   if (m && getComputedStyle(m).position === 'absolute') {
     const r = m.getBoundingClientRect(), vw = document.documentElement.clientWidth;
     let shift = Math.min(0, vw - 16 - r.right); // pull left if it runs off the right edge
@@ -523,8 +532,8 @@ function afterPick(t, kind, sel) {
   if (kind === 'what') { if (holidayMode() && SHOW_UPCOMING) S.when = 'upcoming'; else if (S.when === 'upcoming') S.when = DEFAULT_WHEN; } // owner, Nov 2026
   const inMenu = !!t.closest('.menu');
   if (!inMenu) S.open = null;
-  renderHeadline(); renderToday();
-  if (inMenu) $(`#headline .whenmenu ${sel}`)?.focus({ preventScroll: true });
+  renderHeadline(); renderToday(); renderCamps();
+  if (inMenu) $(`${headSel()} .whenmenu ${sel}`)?.focus({ preventScroll: true });
   else if (t.closest('.empty')) $('#today').scrollIntoView({ behavior: 'smooth' });
 }
 function closeMenu() { if (S.open) { S.open = null; renderHeadline(); } }
@@ -634,7 +643,7 @@ document.addEventListener('click', (ev) => {
 });
 
 function setWhen(v) { track('choose_day', { day: v }); S.when = v; S.open = null; S.sel = null; renderHeadline(); renderToday(); }
-function setLoc(loc) { track('choose_area', { area: loc ? loc.region || loc.district || loc.place : 'anywhere' }); S.loc = loc; S.open = null; S.sel = null; S.showN = 24; saveLoc(); renderHeadline(); renderToday(); renderMore(); }
+function setLoc(loc) { track('choose_area', { area: loc ? loc.region || loc.district || loc.place : 'anywhere' }); S.loc = loc; S.open = null; S.sel = null; S.showN = 24; S.campSel = null; saveLoc(); renderHeadline(); renderToday(); renderMore(); renderCamps(); }
 
 
 /**
@@ -949,11 +958,16 @@ document.addEventListener('click', (ev) => {
     if (S.hint) { S.hint = false; markHintSeen(); }
     S.open = S.open === d.menu ? null : d.menu;
     renderHeadline();
-    if (S.open === 'when' || S.open === 'age' || S.open === 'what') $('#headline .whenmenu [aria-checked="true"]')?.focus();
+    if (S.open === 'when' || S.open === 'age' || S.open === 'what' || S.open === 'ctype') $(`${headSel()} .whenmenu [aria-checked="true"]`)?.focus();
     if (S.open === 'loc') ($('.locmenu .on') || $('.locmenu .any'))?.focus();
     return;
   }
   if (d.what) { track('choose_interest', { interest: d.what }); S.whats = d.what === 'all' ? [] : togglePickIn(S.whats, d.what, WHAT.slice(1).map((w) => w[0])); saveWhats(); return afterPick(t, 'what', `[data-what="${d.what}"]`); }
+  if (d.ctype) { track('choose_camp_type', { type: d.ctype }); S.ctypes = d.ctype === 'all' ? [] : togglePickIn(S.ctypes, d.ctype, CAMP_TYPES.map((x) => x[0])); S.campSel = null; return afterPick(t, 'ctype', `[data-ctype="${d.ctype}"]`); }
+  if (d.campweek) { track('choose_camp_week', { week: d.campweek }); S.campWeek = d.campweek; S.campDay = null; S.campSel = null; return renderCamps(); }
+  if (d.campday) { S.campDay = d.campday; S.campSel = null; return renderCamps(); }
+  if (d.campband) { const on = S.campSel !== d.campband; S.campSel = on ? d.campband : null; if (on) track('open_camp_block'); renderCamps(); if (on) requestAnimationFrame(() => $('#camplist')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); return; }
+  if (d.campclear !== undefined) { S.campSel = null; return renderCamps(); }
   if (d.agegroup) { track('choose_age', { age: d.agegroup }); S.ages = d.agegroup === 'all' ? [] : togglePickIn(S.ages, d.agegroup, AGE_IDS); saveAges(); return afterPick(t, 'age', `[data-agegroup="${d.agegroup}"]`); }
   if (d.menudone !== undefined) { const k = S.open; closeMenu(); $(`[data-menu="${k}"]`)?.focus(); return; }
   if (d.locany !== undefined) return setLoc(null);
@@ -1003,20 +1017,117 @@ function scrollToCard(id) {
 document.addEventListener('keydown', (ev) => {
   if (!S.open) return;
   if (ev.key === 'Escape') { const k = S.open; closeMenu(); $(`[data-menu="${k}"]`)?.focus(); return; }
-  if ((S.open === 'when' || S.open === 'age' || S.open === 'what') && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
-    const items = [...document.querySelectorAll('#headline .whenmenu button')];
+  if ((S.open === 'when' || S.open === 'age' || S.open === 'what' || S.open === 'ctype') && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
+    const items = [...document.querySelectorAll(`${headSel()} .whenmenu button`)];
     const i = items.indexOf(document.activeElement);
     items[(i + (ev.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
     ev.preventDefault();
   }
 });
 
+// ---- Camps (owner, Dec 2026): the coming school break's day camps on a week calendar, by the hour ----
+// Types match src/camps.js CAMP_TYPES: [id, menu label, headline phrase, color].
+const CAMP_TYPES = [['sports', 'Sports', 'Sports camps', '#1FA5B8'], ['gym', 'Gym', 'Gym camps', '#E4559B'], ['art', 'Art & music', 'Art & music camps', '#B05CD6'], ['stage', 'Theater & dance', 'Theater & dance camps', '#F2A93B'], ['science', 'Science & STEM', 'Science camps', '#3B6FE0'], ['nature', 'Nature & outdoors', 'Nature camps', '#2E9E6B'], ['swim', 'Swim', 'Swim camps', '#2BA3D6'], ['day', 'Day camps', 'Day camps', '#F2B705']];
+const CT = Object.fromEntries(CAMP_TYPES.map((t) => [t[0], t]));
+const campColor = (t) => CT[t]?.[3] || '#5B5F6B';
+const campsOn = () => !!(DATA?.camps?.season && DATA.camps.camps.length);
+const campTypesPresent = () => CAMP_TYPES.filter((t) => DATA.camps.camps.some((c) => c.type === t[0]));
+/** "Winter camps" with nothing picked; "Sports camps"; "Sports + Gym camps". */
+function ctypePhrase() {
+  const ts = S.ctypes.map((v) => CT[v]).filter(Boolean);
+  if (!ts.length) return DATA.camps.season.phrase || 'Camps';
+  return ts.length === 1 ? ts[0][2] : `${joinList(ts.map((t) => t[1]))} camps`;
+}
+/** The headline the open menu belongs to. */
+const headSel = () => ({ places: '#placeshead', camps: '#campshead' })[document.body.dataset.view] || '#headline';
+// A camp with no district (several locations, or none given) shows only under "Portland" (anywhere), like places.
+const fitsCampLoc = (c) => !S.loc || c.districts.some((d) => pickedDistricts(S.loc).includes(d));
+const shownCamps = () => DATA.camps.camps.filter((c) => (!S.ctypes.length || S.ctypes.includes(c.type)) && fitsAge(c) && fitsCampLoc(c));
+/** "Dec 21–23, 28–30" */
+function datesText(dates) {
+  const runs = [];
+  for (const d of dates) {
+    const last = runs[runs.length - 1];
+    const next = last && utc(last[1]).getTime() + 864e5 * (utc(last[1]).getUTCDay() === 5 ? 3 : 1);
+    if (last && utc(d).getTime() === next) last[1] = d; else runs.push([d, d]);
+  }
+  let month = '';
+  return runs.map(([a, b]) => {
+    const ma = fmtDay(a, { month: 'short' }), da = fmtDay(a, { day: 'numeric' }), mb = fmtDay(b, { month: 'short' }), db = fmtDay(b, { day: 'numeric' });
+    const head = ma === month ? da : `${ma} ${da}`; month = mb;
+    return a === b ? head : `${head}–${mb === ma ? db : `${mb} ${db}`}`;
+  }).join(', ');
+}
+const weekRangeText = (open) => datesText([open[0], open[open.length - 1]]).replace(', ', '–');
+function campCard(c) {
+  const col = campColor(c.type);
+  const spots = c.openings === 0 ? '<span class="full">Full</span>' : c.openings != null && c.openings <= 5 ? `<span class="few">${c.openings} spot${c.openings === 1 ? '' : 's'} left</span>` : '';
+  const when = c.span ? `${datesText([c.span[0], c.span[1]]).replace(', ', '–')} · one sign-up` : datesText(c.dates);
+  const area = c.districts.map((d) => districtById(d)?.name).filter(Boolean).join(' + ');
+  const name = c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)} ↗</a>` : esc(c.name);
+  return `<article class="campcard" style="--c:${col}"><div class="kind">${dot(col)}${esc(CT[c.type]?.[1] || 'Camp')}${spots ? ` · ${spots}` : ''}</div><h3>${name}</h3><p class="prov">${esc(c.provider)}</p>
+    <p class="meta">${esc(when)}${c.start_min != null ? ` · ${spanLabel(c.start_min, c.end_min)}` : c.hours && !/^see page$/i.test(c.hours) ? ` · ${esc(c.hours)}` : ''}</p>
+    <p class="meta">${esc(c.ages_text || (c.age_min != null ? `Ages ${c.age_min}–${c.age_max ?? '12+'}` : ''))}${c.price_text && !/^see page$/i.test(c.price_text) ? ` · ${esc(c.price_text)}` : ''}</p>
+    ${c.venue || area ? `<p class="where">${esc(c.venue)}${area && !c.venue.includes(area) ? `${c.venue ? ' · ' : ''}${esc(area)}` : ''}</p>` : ''}
+    ${c.from === 'listing' ? '<p class="fine">Check dates and prices on their site before you sign up.</p>' : ''}</article>`;
+}
+/** A calendar block: its hours, how many camps, and as many names as fit; a strip down its side in its camps' type colors. */
+function bandBlock(b, h0, px, roomy) {
+  const top = ((b.start - h0 * 60) / 60) * px, height = Math.max(((b.end - b.start) / 60) * px - 3, 26);
+  const order = CAMP_TYPES.map((t) => t[0]), types = b.camps.map((c) => c.type).sort((x, y) => order.indexOf(x) - order.indexOf(y)), n = b.camps.length;
+  const segs = types.map((t, i) => `${campColor(t)} ${(i / n) * 100}% ${((i + 1) / n) * 100}%`).join(',');
+  // Names only where the block is wide enough to read them; narrow blocks keep the hours and the count.
+  const names = !roomy ? [] : b.camps.slice(0, 8).map((c) => `<li style="--c:${campColor(c.type)}">${esc(c.provider.replace(/ \(.*\)$/, ''))}</li>`);
+  const on = S.campSel === b.key;
+  return `<button class="band${on ? ' on' : ''}" aria-pressed="${on}" data-campband="${b.key}" style="top:${top}px;height:${height}px;left:calc(${b.lane} * 100% / ${b.lanes});width:calc(100% / ${b.lanes} - 4px);--strip:linear-gradient(${segs})"><span class="bt">${roomy ? spanLabel(b.start, b.end) : `${hourLabel(b.start, false)}–${hourLabel(b.end, false)}`}</span><span class="bn">${n}${roomy ? ` camp${n === 1 ? '' : 's'}` : ''}</span>${names.length ? `<ul>${names.join('')}</ul>` : ''}</button>`;
+}
+function renderCamps() {
+  if (!campsOn() || document.body.dataset.view !== 'camps') return;
+  const season = DATA.camps.season, weeks = campWeeks(season), today = NOW().date;
+  if (!weeks.length) return;
+  if (!weeks.some((w) => w.monday === S.campWeek)) S.campWeek = (weeks.find((w) => w.open[w.open.length - 1] >= today) || weeks[weeks.length - 1]).monday;
+  const wk = weeks.find((w) => w.monday === S.campWeek);
+  if (!wk.open.includes(S.campDay)) S.campDay = wk.open.find((d) => d >= today) || wk.open[0];
+  const phone = compactLoc();
+  const camps = shownCamps();
+  const cols = phone ? wk.days.filter((d) => d.date === S.campDay) : wk.days;
+  const [h0, h1] = hourRange(DATA.camps.camps);
+  const px = phone ? 56 : 64;
+  const lay = Object.fromEntries(wk.days.map((d) => [d.date, d.closed ? { bands: [], untimed: [] } : dayBands(camps, d.date)]));
+  const inWeek = (w) => camps.filter((c) => c.dates.some((d) => w.open.includes(d)));
+  const tabs = weeks.map((w, i) => { const on = w.monday === wk.monday, n = inWeek(w).length; return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-campweek="${w.monday}"><b>Week ${i + 1}</b><span>${esc(weekRangeText(w.open))}</span><small>${n} camp${n === 1 ? '' : 's'}</small></button>`; }).join('');
+  const dayHead = (d) => `<div class="calday${d.date === today ? ' today' : ''}${d.closed ? ' closed' : ''}"><b>${fmtDay(d.date, { weekday: 'short' })}</b> <span>${fmtDay(d.date, { day: 'numeric' })}</span>${d.date === today ? '<small>Today</small>' : ''}</div>`;
+  const chips = phone ? `<div class="campdays" role="group" aria-label="Day">${wk.days.map((d) => { const n = (lay[d.date].bands.reduce((a, b) => a + b.camps.length, 0) + lay[d.date].untimed.length); return `<button class="${d.date === S.campDay ? 'on' : ''}" aria-pressed="${d.date === S.campDay}" data-campday="${d.date}"${d.closed ? ' disabled' : ''}><b>${fmtDay(d.date, { weekday: 'short' })}</b><span>${fmtDay(d.date, { day: 'numeric' })}</span><small>${d.closed ? 'Closed' : n}</small></button>`; }).join('')}</div>` : '';
+  const anyVary = cols.some((d) => lay[d.date].untimed.length);
+  const vary = anyVary ? `<div class="calrow calvary"><div class="gut">Hours vary</div>${cols.map((d) => { const u = lay[d.date].untimed, key = `${d.date}|vary`; return `<div class="calcell">${u.length ? `<button class="band vary${S.campSel === key ? ' on' : ''}" aria-pressed="${S.campSel === key}" data-campband="${key}"><span class="bn">${u.length} camp${u.length === 1 ? '' : 's'}</span></button>` : ''}</div>`; }).join('')}</div>` : '';
+  const hours = []; for (let h = h0; h < h1; h++) hours.push(`<span style="top:${(h - h0) * px}px">${hourLabel(h * 60)}</span>`);
+  const body = `<div class="calrow calbody" style="height:${(h1 - h0) * px}px;--px:${px}px"><div class="gut">${hours.join('')}</div>${cols.map((d) => `<div class="calcol${d.date < today ? ' past' : ''}${d.closed ? ' closed' : ''}">${d.closed ? `<span class="closedlbl">${esc(d.closed)}</span>` : lay[d.date].bands.map((b) => bandBlock(b, h0, px, b.lanes <= (phone ? 3 : 2))).join('')}</div>`).join('')}</div>`;
+  const cal = `<div class="cal" style="--cols:${cols.length}"><div class="calrow calhead"><div class="gut"></div>${cols.map(dayHead).join('')}</div>${vary}${body}</div>`;
+  // The list under the calendar: a picked block's camps, else the day's (phones) or the week's.
+  let list, title;
+  if (S.campSel) {
+    const [date, a, b] = S.campSel.split('|');
+    list = a === 'vary' ? lay[date]?.untimed || [] : (lay[date]?.bands.find((x) => x.key === S.campSel)?.camps || []);
+    title = `${fmtDay(date, { weekday: 'long', month: 'short', day: 'numeric' })} · ${a === 'vary' ? 'hours vary' : spanLabel(+a, +b)}`;
+  } else if (phone) { list = camps.filter((c) => c.dates.includes(S.campDay)); title = fmtDay(S.campDay, { weekday: 'long', month: 'short', day: 'numeric' }); }
+  else { list = inWeek(wk); title = `Week ${weeks.indexOf(wk) + 1} · ${weekRangeText(wk.open)}`; }
+  list = [...list].sort((x, y) => (x.start_min ?? 9999) - (y.start_min ?? 9999) || x.provider.localeCompare(y.provider));
+  const empty = !camps.length ? `<div class="empty"><h3>No ${esc(ctypePhrase().toLowerCase())} for that pick yet.</h3><div class="empty-actions">${S.ctypes.length ? '<button class="btn-ink" data-ctype="all">See all camps</button>' : ''}${S.loc ? '<button class="textbtn" data-locany>See anywhere in Portland</button>' : ''}</div></div>` : '';
+  const first = weeks[0].open[0], last = weeks[weeks.length - 1].open.slice(-1)[0];
+  const closedNames = Object.entries(Array.isArray(season.closed_days) ? {} : season.closed_days || {}).map(([d, nm]) => `${nm} (${fmtDay(d, { month: 'short', day: 'numeric' })})`);
+  $('#camps-inner').innerHTML = `<p class="campnote">${esc(season.name.replace(/\s*\d{4}$/, ''))}: ${fmtDay(first, { month: 'short', day: 'numeric' })} to ${fmtDay(last, { month: 'short', day: 'numeric' })}${closedNames.length ? `, closed ${esc(joinList(closedNames).replace(' + ', ' and '))}` : ''}. ${phone ? 'Tap' : 'Click'} a block to see its camps.</p>
+    <div class="campweeks" role="group" aria-label="Week">${tabs}</div>${chips}${empty || cal}
+    <div id="camplist" class="camplist"><div class="camplisthead"><h2>${esc(title)}</h2><span>${list.length} camp${list.length === 1 ? '' : 's'}</span>${S.campSel ? '<button class="textbtn" data-campclear>Show all</button>' : ''}</div><div class="campcards">${list.map(campCard).join('')}</div></div>`;
+}
+
 /** Events and Places are two views, switched by the toggle in the header (#events / #places, so links and Back work). */
-function viewFromHash() { return location.hash === '#places' ? 'places' : 'events'; }
+function viewFromHash() { return location.hash === '#places' ? 'places' : location.hash === '#camps' && (!DATA || campsOn()) ? 'camps' : 'events'; }
 function showView(v) {
   document.body.dataset.view = v;
   $('#today').hidden = v !== 'events';
   $('#more').hidden = v !== 'places';
+  $('#campsview').hidden = v !== 'camps';
+  if (v === 'camps' && DATA) renderCamps();
   for (const a of document.querySelectorAll('.viewtoggle [data-view]')) a.setAttribute('aria-selected', String(a.dataset.view === v));
   if (DATA) { S.open = null; renderHeadline(); }
   if (v === 'events' && DATA) renderToday(); // the map needs a visible container to size itself
@@ -1055,7 +1166,10 @@ load().then((d) => {
   DEFAULT_WHEN = S.when;
   S.whats = loadWhats();
   if (holidayMode() && SHOW_UPCOMING) S.when = 'upcoming';
-  renderHeadline(); renderToday(); renderMore(); renderFoot();
+  // The Camps tab shows while a school break with dated camps is on or coming up (owner, Dec 2026).
+  $('.viewtoggle [data-view="camps"]').hidden = !campsOn();
+  if (document.body.dataset.view === 'camps' && !campsOn()) { history.replaceState(null, '', '#events'); showView('events'); }
+  renderHeadline(); renderToday(); renderMore(); renderCamps(); renderFoot();
   maybeHolidaySplash();
   renderSavedCount();
 }).catch((e) => { $('#today-inner').innerHTML = `<p>Could not load data: ${esc(e.message)}. Run <code>npm run refresh:demo</code> then <code>npm run serve</code>.</p>`; });

@@ -55,6 +55,7 @@ export function handle(req, res) {
     let p = url.pathname === '/' ? '/index.html' : url.pathname;
     if (p === '/data/events.json' || p === '/data/places.json' || p === '/data/programs.json' || p === '/data/meta.json') return send(200, readFileSync(join(DATA, p.slice(6)), 'utf8'));
     if (p === '/data/geo.json') return send(200, GEO);
+    if (p === '/data/camps.json') return send(200, existsSync(join(DATA, 'camps.public.json')) ? readFileSync(join(DATA, 'camps.public.json'), 'utf8') : '{"season":null,"camps":[]}');
     const file = normalize(join('web', decodeURIComponent(p)));
     if (!file.startsWith('web' + sep) || !existsSync(file) || !statSync(file).isFile()) return send(404, { error: 'not found' });
     return sendFile(req, res, file);

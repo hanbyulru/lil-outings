@@ -16,6 +16,8 @@ cpSync('web', OUT, { recursive: true });
 mkdirSync(`${OUT}/data`, { recursive: true });
 for (const f of ['events.json', 'places.json', 'programs.json', 'meta.json']) cpSync(`${DATA}/${f}`, `${OUT}/data/${f}`);
 cpSync('config/geo.json', `${OUT}/data/geo.json`);
+// Camps page data (owner, Dec 2026); an empty file hides the Camps tab.
+if (existsSync(`${DATA}/camps.public.json`)) cpSync(`${DATA}/camps.public.json`, `${OUT}/data/camps.json`); else writeFileSync(`${OUT}/data/camps.json`, '{"season":null,"camps":[]}');
 mkdirSync(`${OUT}/admin/data`, { recursive: true });
 for (const [f, empty] of [['runs.json', '[]'], ['sources.json', '{}'], ['review.json', '[]'], ['curated.json', '[]'], ['classes.json', '[]'], ['class_providers.json', '[]'], ['camps.json', '{"seasons":[],"camps":[],"candidates":[],"lead_pages":[]}'], ['place_leads.json', '{"leads":[],"pages":[]}']]) {
   if (existsSync(`${DATA}/${f}`)) cpSync(`${DATA}/${f}`, `${OUT}/admin/data/${f}`); else writeFileSync(`${OUT}/admin/data/${f}`, empty);

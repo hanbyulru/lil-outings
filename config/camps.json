@@ -9,7 +9,12 @@
       "keywords": [
         "winter"
       ],
-      "notes": "Portland Public Schools, Beaverton, Hillsboro, Lake Oswego, North Clackamas, Tigard-Tualatin, West Linn-Wilsonville, Gresham-Barlow and Evergreen (Vancouver) are all off Mon Dec 21 to Fri Jan 1; school resumes Mon Jan 4."
+      "notes": "Portland Public Schools, Beaverton, Hillsboro, Lake Oswego, North Clackamas, Tigard-Tualatin, West Linn-Wilsonville, Gresham-Barlow and Evergreen (Vancouver) are all off Mon Dec 21 to Fri Jan 1; school resumes Mon Jan 4.",
+      "phrase": "Winter camps",
+      "closed_days": {
+        "2026-12-25": "Christmas Day",
+        "2027-01-01": "New Year's Day"
+      }
     },
     {
       "id": "spring-2027",
@@ -19,7 +24,8 @@
       "keywords": [
         "spring"
       ],
-      "notes": "PPS spring break, per the Parks & Rec spring break camp listings (Week of 3/22). Other districts may differ: check before planning."
+      "notes": "PPS spring break, per the Parks & Rec spring break camp listings (Week of 3/22). Other districts may differ: check before planning.",
+      "phrase": "Spring break camps"
     }
   ],
   "camps": [
