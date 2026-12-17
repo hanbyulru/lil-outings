@@ -835,7 +835,7 @@
       "id": "nike-tennis-lewis-clark-winter-2026",
       "season": "winter-2026",
       "provider": "Nike Tennis Camps (US Sports Camps)",
-      "name": "Nike Tennis Camp at Lewis & Clark (half day)",
+      "name": "Nike Tennis Camp at Lewis & Clark",
       "url": "https://www.ussportscamps.com/tennis/nike/nike-tennis-camp-at-lewis-clark-college",
       "kind": "sports",
       "sessions": [
@@ -851,13 +851,13 @@
       "ages_text": "Ages 8-17",
       "age_min": 8,
       "age_max": 12,
-      "hours": "9:00 AM to 12:00 PM",
-      "price_text": "$304 a session",
+      "hours": "9:00 AM to 3:00 PM (full day; half day ends at noon)",
+      "price_text": "$304 a session (half day)",
       "venue": "Lewis & Clark College, 0615 SW Palatine Hill Rd",
       "districts": [
         "sw-portland"
       ],
-      "notes": "Dates and price from US Sports Camps' listing (Dec 2026); hours from the camp page's undated winter schedule. Confirm on the provider page."
+      "notes": "Half-day and full-day options. Dates and the half-day price from US Sports Camps' listing (Dec 2026); hours from the camp page's undated winter schedule. Confirm on the provider page."
     },
     {
       "id": "baxtersports-winter-2026",
@@ -877,6 +877,23 @@
         "inner-se"
       ],
       "notes": "Dates not confirmed: the Care.com sign-up pages found (Dec 2026) show last season's sessions (Mon Dec 29, i.e. 2025, $325 a week) and conflicting venues and hours. All-day sports camp in the gym. Add sessions once 2026 dates are posted."
+    },
+    {
+      "id": "kids-n-tennis-winter-2026",
+      "season": "winter-2026",
+      "provider": "Kids N' Tennis",
+      "name": "Free Winter Break Tennis Camp",
+      "url": "https://www.portland.gov/parks/portland-tennis-center",
+      "kind": "sports",
+      "sessions": [],
+      "ages_text": "See page",
+      "hours": "See page",
+      "price_text": "Free",
+      "venue": "Portland Tennis Center, 324 NE 12th Ave",
+      "districts": [
+        "inner-eastside"
+      ],
+      "notes": "Dates not confirmed: last season the nonprofit ran a free winter break camp at Portland Tennis Center (Dec 26, 29-30, 2025, per its fundraising page). No 2026 listing found (Dec 2026); ask Kids N' Tennis or the tennis center (503-823-3189)."
     },
     {
       "id": "goldfish-sherwood-spring-2027",
