@@ -2856,5 +2856,27 @@
   "explore": [
    "holidays"
   ]
+ },
+ {
+  "id": "seed-literacy-kid-lounge",
+  "name": "Literacy Kid Lounge + Bookshop",
+  "kind": "play",
+  "lat": 45.41573,
+  "lon": -122.6401,
+  "address": "2200 SE Oak Grove Blvd, Oak Grove, OR 97267",
+  "url": "https://pdxstorytime.com",
+  "hours_text": "Mon-Fri 3-6pm; check Instagram (@literacyladypdx) for closures",
+  "age_min": 0,
+  "age_max": 8,
+  "interests": [
+   "books",
+   "play"
+  ],
+  "cost": "paid",
+  "setting": "indoor",
+  "note": "Kids' bookshop in front and a play space in the back, with storytimes, playgroups, crafts and holiday parties (ticketed on Withfriends).",
+  "explore": [
+   "indoor_play"
+  ]
  }
 ]
