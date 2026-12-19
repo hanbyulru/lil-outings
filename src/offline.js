@@ -194,6 +194,10 @@ export function buildOffline(today) {
     { id: 's1', title: 'Willamette Fleet: Riverplace Marina to Milwaukie ', fullUrl: '/parade-schedule/riverplace-milwaukie', startDate: atMs(d2, '19:00'), endDate: atMs(d2, '21:00'), tags: ['Willamette Fleet'], body: '<p>7:00PM - The fleet assembles in front of Riverplace Marina.</p><p>Outdoor viewing: Milwaukie Bay Park</p>', location: { addressTitle: 'Riverplace Marina', addressLine1: '0315 Southwest Montgomery Street', addressLine2: 'Portland, OR, 97201', mapLat: 45.5094, mapLng: -122.6728 } }
   ] });
   const fetchImpl = async (url, init = {}) => {
+    if (url.startsWith('https://withfriends-api-6c28.onrender.com/graphql')) return ok(JSON.stringify({ data: { business: { id: '27071850', events: [
+      { id: 'wf1', name: 'Storytime + Play', startTime: `${d1} 10:00:00`, endTime: `${d1} 11:00:00`, publicPresentation: { calendarPrice: '$15', freeEvent: false, categoryLabel: 'Other', actionUrl: '/event/wf1/Storytime_and_Play' } }
+    ] } } }));
+    if (url.startsWith('https://withfriends.co/event/')) return ok('<div class="wf-event-description"><p>Stories, songs and play for little ones with a grown-up.</p></div>');
     if (url.startsWith('https://www.christmasships.org/parade-schedule?format=json')) return ok(ships);
     if (url.includes('?format=json')) return ok(JSON.stringify({ upcoming: [] })); // other Squarespace calendars: nothing on in the demo
     if (url.startsWith('https://www.downtownhillsboro.org/community-calendar/')) return ok(url.includes('?page=') ? '' : hb.list);

@@ -758,6 +758,26 @@
       "notes": "Downtown Hillsboro Partnership's community calendar (owner, Nov 2026: Hillsboro's city-website source; the City of Hillsboro's own site blocks bots). Locable platform, server-rendered list pages plus each event's page for venue, address, end time and price (src/adapters/locable_events.js). Carries Holly Days (Santa @ HART and the tree lighting), so the curated Holly Days entry was retired. Mostly adult events (theater, business forum); the classifier filters, and exclude_titles drops the obvious ones."
     },
     {
+      "id": "literacy_kid_lounge",
+      "name": "Literacy Kid Lounge + Bookshop",
+      "category": "community",
+      "type": "withfriends_events",
+      "enabled": true,
+      "trust": 8,
+      "status": "verified",
+      "homepage": "https://withfriends.co/literacy_kid_lounge_and_bookshop/events",
+      "config": {
+        "business_id": "27071850",
+        "venue": {
+          "name": "Literacy Kid Lounge + Bookshop",
+          "address": "2200 SE Oak Grove Blvd, Oak Grove, OR 97267",
+          "lat": 45.41573,
+          "lon": -122.6401
+        }
+      },
+      "notes": "Kids' bookshop and play space in Oak Grove (owner, Dec 2026: added from its Noon Year's Eve Party). Events are sold on Withfriends; its shop page is client-rendered, so the adapter reads Withfriends' public GraphQL API (the query the page itself sends) and each event's server-rendered page for the description (src/adapters/withfriends_events.js). Events give only the town; the address is the shop's (pdxparent.com and NW Kids listings)."
+    },
+    {
       "id": "christmas_ships",
       "name": "Christmas Ships Parade",
       "category": "attraction",

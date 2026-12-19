@@ -321,3 +321,24 @@ test('Squarespace events (Christmas Ships): Portland times, body text, borrowed 
   assert.equal(c.address, '115 SE Columbia Way, Portland, OR, 97201');
   assert.equal(d.lat, null);
 });
+
+test('Withfriends shop events (Literacy Kid Lounge): Portland times, price, shop address, description', async () => {
+  const { parseWithfriendsEvents, eventDescription } = await import('../src/adapters/withfriends_events.js');
+  const json = { data: { business: { id: '27071850', events: [
+    { id: '31827963', name: 'Noon Years Eve Party', startTime: '2026-12-31 10:30:00', endTime: '2026-12-31 12:30:00', publicPresentation: { calendarPrice: '$15', freeEvent: false, categoryLabel: 'Other', imageUrl: 'https://ucarecdn.com/x/', actionUrl: '/event/31827963/Noon_Years_Eve_Party' } },
+    { id: '2', name: 'Free Playgroup', startTime: '2027-04-01 09:00:00', endTime: null, publicPresentation: { calendarPrice: '$0', freeEvent: true, categoryLabel: 'Kids', actionUrl: '/event/2/x' } },
+    { id: '3', name: 'No date', startTime: null, publicPresentation: {} }
+  ] } } };
+  const src = { id: 'lkl', config: { venue: { name: 'Literacy Kid Lounge + Bookshop', address: '2200 SE Oak Grove Blvd, Oak Grove, OR 97267', lat: 45.41573, lon: -122.6401 } } };
+  const desc = eventDescription('<style>.x{}</style><div class="wf-event-description">\n<p>Join us to ring in the new year.</p><p><strong>Noisemaker crafts</strong></p></div><a>map</a>');
+  assert.equal(desc, 'Join us to ring in the new year. · Noisemaker crafts');
+  const [a, b, ...rest] = parseWithfriendsEvents(json, src, { 31827963: desc });
+  assert.equal(rest.length, 0, 'an event with no start time is dropped');
+  assert.equal(a.start, '2026-12-31T10:30:00-08:00'); assert.equal(a.end, '2026-12-31T12:30:00-08:00');
+  assert.equal(a.url, 'https://withfriends.co/event/31827963/Noon_Years_Eve_Party');
+  assert.equal(a.price_text, '$15'); assert.equal(a.lat, 45.41573); assert.equal(a.venue_name, 'Literacy Kid Lounge + Bookshop');
+  assert.deepEqual(a.raw_categories, [], '"Other" is no category');
+  assert.equal(a.description, desc);
+  assert.equal(b.start, '2027-04-01T09:00:00-07:00', 'daylight time after March');
+  assert.equal(b.price_text, 'Free'); assert.deepEqual(b.raw_categories, ['Kids']);
+});
